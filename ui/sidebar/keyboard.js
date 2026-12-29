@@ -26,16 +26,11 @@ function onRowKey(event) {
   event.preventDefault();
 }
 
-// Caught before the terminal, which would otherwise keep every key.
-function onShortcut(event) {
-  if (event.key !== 's' || !event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
-  event.preventDefault();
-  event.stopPropagation();
+export function focusSidebar() {
   document.documentElement.toggleAttribute('data-keyboard', true);
-  $('#spaces .selected .entry')?.focus();
+  if (current().space) redraw(`space:${current().space.id}`);
 }
 
 export function listenToSidebarKeys() {
   $('#spaces').addEventListener('keydown', onRowKey);
-  addEventListener('keydown', onShortcut, true);
 }

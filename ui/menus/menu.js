@@ -9,6 +9,8 @@ function position(menu, left, top) {
   menu.style.top = `${Math.max(0, Math.min(top, innerHeight - menu.offsetHeight))}px`;
 }
 
+export const closeMenu = () => close();
+
 export function openMenu(event, items) {
   event.preventDefault();
   event.stopPropagation();

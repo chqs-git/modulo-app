@@ -25,15 +25,24 @@ export function selectSpace(id) {
   redraw();
 }
 
-export function openSpace(id) {
-  selectSpace(id);
+export function focusCurrentPane() {
   const { pane } = current();
   if (pane) redraw(`pane:${pane.id}`);
+}
+
+export function openSpace(id) {
+  selectSpace(id);
+  focusCurrentPane();
 }
 
 export function selectTab(space, tab) {
   selection.tabs[space.id] = tab.id;
   selectSpace(space.id);
+}
+
+export function openTab(space, tab) {
+  selectTab(space, tab);
+  focusCurrentPane();
 }
 
 export function selectPane(id) {

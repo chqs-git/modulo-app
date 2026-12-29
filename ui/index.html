@@ -10,15 +10,18 @@
   <link rel="stylesheet" href="vendor/xterm/xterm.css">
   <link rel="stylesheet" href="styles/terminal.css">
   <link rel="stylesheet" href="styles/menu.css">
+  <link rel="stylesheet" href="styles/dialog.css">
   <script type="module" src="app/main.js"></script>
 </head>
 <body>
   <nav id="sidebar" aria-label="Spaces">
     <div class="window-buttons" data-tauri-drag-region></div>
     <div id="spaces"></div>
+    <div role="status"><button id="needs-you" type="button" title="Go there" hidden></button></div>
     <button id="alert" type="button" title="Dismiss" aria-live="assertive" hidden></button>
   </nav>
   <main id="stage"></main>
   <div id="menu" popover="manual" tabindex="-1"></div>
+  <dialog id="dialog"></dialog>
 </body>
 </html>
