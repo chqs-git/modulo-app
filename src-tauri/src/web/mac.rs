@@ -18,7 +18,7 @@ use tauri_runtime_wry::wry::{
 
 use super::commands::{Going, Place, WebPane};
 use super::events::{tell, Change};
-use super::{context_menu, failures, keys, popup, progress};
+use super::{context_menu, failures, keys, picture, popup, progress};
 use crate::browser::web_address;
 use crate::herdr::Error;
 
@@ -100,6 +100,13 @@ pub fn go(pane: &str, going: &Going) -> Result<(), Error> {
         }
         .map_err(failed)
     })
+}
+
+pub fn take_picture(pane: &str, taken: impl Fn(Vec<u8>) + 'static) {
+    let view = OPEN.with_borrow(|open| open.get(pane).map(|view| view.webview()));
+    if let Some(view) = view {
+        picture::take(&view, taken);
+    }
 }
 
 // Not one of Tauri's webviews: those can all call the app, and web pages must not.

@@ -70,7 +70,7 @@
 .ring.working { border-right-color: var(--status-idle); }
 .ring.blocked { background: var(--status); }
 
-#alert, #needs-you {
+#alert, #needs-you, #config-problem {
   flex: none;
   padding: var(--space-s) var(--space-m);
   border-top: var(--line) solid var(--divider);
@@ -79,3 +79,5 @@
 }
 #needs-you { width: 100%; color: var(--status-blocked); }
 #needs-you:hover { background: var(--row-hover); }
+
+#footer { flex: none; padding: var(--space-xs) var(--space-s); border-top: var(--line) solid var(--divider); }

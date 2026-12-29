@@ -163,6 +163,23 @@ fn programs_learn_the_background_of_the_view() {
 }
 
 #[test]
+fn programs_learn_a_background_that_changes_while_attached() {
+    let session = Session::new();
+    let client = session.isolated();
+    let ask = r"stty raw -echo; while sleep 0.1; do printf '\033]11;?\007'; done & cat -v";
+    let mut view = View::open(&client, &run(&client, ask));
+    view.wait_for("rgb:fcfc/fbfb/f9f9");
+
+    let dark = Display {
+        bg: Some("#1c1b19".into()),
+        ..Display::default()
+    };
+    view.attachment.recolor(&dark).unwrap();
+
+    view.wait_for("rgb:1c1c/1b1b/1919");
+}
+
+#[test]
 fn output_keeps_flowing_past_the_first_credit() {
     let session = Session::new();
     let client = session.isolated();

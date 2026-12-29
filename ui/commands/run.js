@@ -1,4 +1,7 @@
+import { openAppearance } from '../appearance/appearance.js';
 import { goToWaitingPane } from '../attention/needsYou.js';
+import { editConfig } from '../config/follow.js';
+import { showAlert } from '../lib/alert.js';
 import { closeDialog } from '../lib/dialog.js';
 import { closeMenu } from '../menus/menu.js';
 import { finishEditing } from '../menus/rename.js';
@@ -39,6 +42,8 @@ export const actions = {
   'palette.open': () => openPalette([...commandEntries(), ...places()], 'Find a command, space, tab or pane'),
   'sidebar.focus': focusSidebar,
   'attention.go': goToWaitingPane,
+  'appearance.open': openAppearance,
+  'config.edit': () => editConfig().catch(showAlert),
   'help.open': openHelp,
 
   'space.new': newSpace,
@@ -77,8 +82,9 @@ export async function runCommand(id) {
   return actions[id](current());
 }
 
-const commandEntries = () => commands.filter(({ id }) => id !== 'palette.open').map(({ id, title, shortcut }) => ({
+const commandEntries = () => commands.filter(({ id }) => id !== 'palette.open').map(({ id, title, shortcut, keywords }) => ({
   label: title,
   detail: symbols(shortcut),
+  keywords,
   act: () => runCommand(id),
 }));

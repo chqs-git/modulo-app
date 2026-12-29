@@ -27,3 +27,22 @@
 .option[aria-selected='true'] { background: var(--row-selected); }
 .option .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .option .detail { flex: none; margin: 0 0 0 auto; color: var(--text-secondary); }
+
+.option.theme { gap: var(--space-s); align-items: center; }
+.option.theme:has(:checked) { background: var(--row-selected); }
+.option.theme input { outline: none; accent-color: var(--accent); margin: 0; }
+.option.theme:has(:focus-visible) { outline: var(--focus-ring) solid var(--accent); outline-offset: calc(-1 * var(--focus-ring)); }
+.theme-sample {
+  display: flex;
+  flex: none;
+  gap: var(--space-xs);
+  align-items: center;
+  margin-left: auto;
+  padding: var(--space-xs) var(--space-s);
+  border: var(--line) solid var(--divider);
+  border-radius: var(--radius);
+  background: var(--stage);
+  color: var(--text);
+}
+.theme-sample .dot { margin: 0; }
+.note { margin: 0; padding: var(--space-s); color: var(--text-secondary); }

@@ -6,6 +6,8 @@ pub const DATA: u8 = 0;
 pub const CREDIT: u8 = 1;
 pub const CLOSE: u8 = 2;
 pub const RESIZE: u8 = 3;
+// What herdr-core calls a viewer's colours. Its schema names the frame but not this number.
+pub const FACTS: u8 = 5;
 
 const HEADER: usize = 9;
 const MAX_PAYLOAD: usize = 16 << 20;

@@ -2,6 +2,7 @@ import { showAlert } from '../lib/alert.js';
 import { el, iconButton } from '../lib/dom.js';
 import { invoke } from '../lib/tauri.js';
 import { readAddress } from './address.js';
+import { createStandIn } from './picture.js';
 import { syncWebPanes } from './sync.js';
 
 // The page itself is a native view, which `syncWebPanes` keeps over the `page` element.
@@ -55,6 +56,7 @@ export function createWebView(id, url) {
   const view = {
     element,
     page,
+    standIn: createStandIn(id, page),
     url,
     title: '',
     saved: url,
@@ -63,14 +65,17 @@ export function createWebView(id, url) {
     focus,
     focusAddress: () => address.focus(),
     moveTo(next) {
+      // Only a message goes: a page can move on behind its picture.
+      if (view.failed || !view.url) page.textContent = '';
       view.url = next;
       view.failed = false;
-      page.textContent = '';
       if (document.activeElement !== address) address.value = next;
     },
     fail(next, message) {
       view.moveTo(next);
       view.failed = true;
+      // A picture still on its way would wipe the message.
+      view.standIn.drop();
       page.textContent = message;
     },
     // `null` once the page has loaded.

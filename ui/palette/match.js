@@ -3,7 +3,7 @@ export function findEntries(entries, typed) {
   const words = typed.toLowerCase().split(/\s+/).filter(Boolean);
   return entries
     .map((entry) => {
-      const text = `${entry.label} ${entry.detail ?? ''}`.toLowerCase();
+      const text = `${entry.label} ${entry.detail ?? ''} ${entry.keywords ?? ''}`.toLowerCase();
       return { entry, at: words.map((word) => text.indexOf(word)) };
     })
     .filter(({ at }) => !at.includes(-1))

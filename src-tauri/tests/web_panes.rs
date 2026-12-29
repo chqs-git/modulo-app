@@ -15,7 +15,7 @@ mod check {
     use std::thread;
     use std::time::Duration;
 
-    use modulo::web::{show, Place, Watching, WebPane};
+    use modulo::web::{show, take_picture, Place, Watching, WebPane};
     use tauri::{AppHandle, Builder, Url, WebviewUrl, WebviewWindowBuilder};
 
     const PATIENCE: Duration = Duration::from_secs(20);
@@ -88,7 +88,10 @@ await fetch(`/found?${found}`);
             .unwrap();
         let handle = app.handle().clone();
         thread::spawn(move || {
-            let check = AssertUnwindSafe(|| a_remote_page_cannot_call_the_app(&handle));
+            let check = AssertUnwindSafe(|| {
+                a_remote_page_cannot_call_the_app(&handle);
+                a_shown_page_can_be_pictured(&handle);
+            });
             let checked = catch_unwind(check);
             handle.exit(i32::from(checked.is_err()));
         });
@@ -124,5 +127,17 @@ await fetch(`/found?${found}`);
         .unwrap();
         assert_eq!(site.report(), "", "a web pane reached the app");
         println!("a remote page cannot call the app: ok (a Tauri webview exposes {exposed})");
+    }
+
+    // Uses the pane the check above leaves open.
+    fn a_shown_page_can_be_pictured(app: &AppHandle) {
+        let (send, taken) = mpsc::channel();
+        app.run_on_main_thread(move || {
+            take_picture("p1", move |picture| drop(send.send(picture)));
+        })
+        .unwrap();
+        let picture = taken.recv_timeout(PATIENCE).expect("no picture came");
+        assert!(picture.starts_with(&[0xff, 0xd8]), "not a JPEG");
+        println!("a shown page can be pictured: ok");
     }
 }

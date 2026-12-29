@@ -14,6 +14,8 @@ pub fn go(_pane: &str, _going: &Going) -> Result<(), Error> {
     Err(unavailable())
 }
 
+pub fn take_picture(_pane: &str, _taken: impl Fn(Vec<u8>) + 'static) {}
+
 pub fn has_focus<R: Runtime>(_window: &Window<R>) -> Result<bool, Error> {
     Ok(false)
 }

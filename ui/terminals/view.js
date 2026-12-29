@@ -16,15 +16,17 @@ function loadFonts(element) {
   return Promise.all([load('normal'), load('bold')]).catch(() => {});
 }
 
-function openXterm(element, linkTarget) {
+function lookOf(element) {
   const { fontSize, fontFamily } = getComputedStyle(element);
+  return { fontFamily, fontSize: parseFloat(fontSize), theme: terminalTheme() };
+}
+
+function openXterm(element, linkTarget) {
   const term = new Terminal({
-    fontFamily,
-    fontSize: parseFloat(fontSize),
+    ...lookOf(element),
     linkHandler: markedLinks(linkTarget),
     rightClickSelectsWord: false,
     scrollback: SCROLLBACK,
-    theme: terminalTheme(),
   });
   term.open(element);
   findLinks(term);
@@ -45,6 +47,7 @@ export function createTerminalView(address) {
   let stream = null;
   let retry = null;
   let closed = false;
+  let isStale = false;
 
   function attach() {
     if (stream) return;
@@ -91,17 +94,32 @@ export function createTerminalView(address) {
     else detached();
   }
 
-  const resized = new ResizeObserver(() => requestAnimationFrame(async () => {
-    if (!term) await loadFonts(screen);
+  function applyLook() {
+    isStale = false;
+    Object.assign(term.options, lookOf(screen));
+    fit.fit();
+    stream?.recolor(displayColors(term.options.theme));
+  }
+
+  async function update() {
+    if (!term || isStale) await loadFonts(screen);
+    // Out of sight there is nothing to measure. Coming back resizes it.
     if (closed || !screen.clientWidth || !screen.clientHeight) return;
-    if (term) fit.fit();
-    else start();
-  }));
+    if (!term) start();
+    else if (isStale) applyLook();
+    else fit.fit();
+  }
+
+  const resized = new ResizeObserver(() => requestAnimationFrame(update));
   resized.observe(screen);
 
   return {
     element,
     focus: () => term?.focus(),
+    restyle() {
+      isStale = true;
+      update();
+    },
     close() {
       closed = true;
       clearTimeout(retry);

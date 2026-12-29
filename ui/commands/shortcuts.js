@@ -2,6 +2,21 @@ const SYMBOLS = {
   Ctrl: '⌃', Alt: '⌥', Shift: '⇧', Cmd: '⌘', ArrowUp: '↑', ArrowDown: '↓', ArrowLeft: '←', ArrowRight: '→',
 };
 
+// The menu gives these to macOS, whatever else asks for them.
+export const NATIVE = ['Cmd+Z', 'Shift+Cmd+Z', 'Cmd+X', 'Cmd+C', 'Cmd+V', 'Cmd+A', 'Cmd+M', 'Cmd+H', 'Alt+Cmd+H', 'Cmd+Q', 'Ctrl+Cmd+F'];
+
+const MODIFIERS = ['Ctrl', 'Alt', 'Shift', 'Cmd'];
+// Letters and arrows only: macOS moves other keys on some layouts.
+const SHORTCUT = /^(?=.*(Ctrl|Cmd)\+)((Ctrl|Alt|Shift|Cmd)\+)+([A-Z]|Arrow(Up|Down|Left|Right))$/;
+
+export const isShortcut = (shortcut) => typeof shortcut === 'string' && SHORTCUT.test(shortcut);
+
+export function canonical(shortcut) {
+  const held = shortcut.split('+');
+  const key = held.pop();
+  return [...MODIFIERS.filter((modifier) => held.includes(modifier)), key].join('+');
+}
+
 export const symbols = (shortcut) => shortcut.split('+').map((key) => SYMBOLS[key] ?? key).join('');
 
 export function matches(event, shortcut) {

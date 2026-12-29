@@ -1,11 +1,18 @@
+use std::sync::mpsc;
+use std::time::Duration;
+
 use serde::Deserialize;
-use tauri::ipc::Channel;
-use tauri::{Runtime, State, Webview, Window};
+use tauri::ipc::{Channel, Response};
+use tauri::{AppHandle, Runtime, State, Webview, Window};
 
 use super::events::{Event, Watching};
 use super::native;
+use crate::herdr::commands::blocking;
 use crate::herdr::Error;
 use crate::menu::Command;
+
+// A page that hangs never has its picture taken, and must not stay over what covers it.
+const PICTURE_TIMEOUT: Duration = Duration::from_millis(300);
 
 #[derive(Deserialize)]
 pub struct WebPane {
@@ -42,6 +49,20 @@ pub fn web_watch(state: State<Watching>, events: Channel<Event>, menu: Vec<Comma
 #[tauri::command]
 pub fn web_show<R: Runtime>(window: Window<R>, panes: Vec<WebPane>) -> Result<(), Error> {
     native::show(&window, &panes)
+}
+
+#[tauri::command]
+pub async fn web_picture<R: Runtime>(app: AppHandle<R>, pane: String) -> Result<Response, Error> {
+    let (send, taken) = mpsc::channel();
+    app.run_on_main_thread(move || {
+        native::take_picture(&pane, move |picture| drop(send.send(picture)));
+    })?;
+    blocking(move || {
+        let picture = taken.recv_timeout(PICTURE_TIMEOUT);
+        picture.map_err(|_| Error::new("unavailable", "there is no picture of this page"))
+    })
+    .await
+    .map(Response::new)
 }
 
 #[tauri::command]

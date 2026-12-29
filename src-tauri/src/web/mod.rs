@@ -12,10 +12,12 @@ mod keys;
 #[cfg_attr(not(target_os = "macos"), path = "elsewhere.rs")]
 mod native;
 #[cfg(target_os = "macos")]
+mod picture;
+#[cfg(target_os = "macos")]
 mod popup;
 #[cfg(target_os = "macos")]
 mod progress;
 
 pub use commands::{Place, WebPane};
 pub use events::Watching;
-pub use native::{popup_takes, show, watch_clicks};
+pub use native::{popup_takes, show, take_picture, watch_clicks};
