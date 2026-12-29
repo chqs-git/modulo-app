@@ -1,4 +1,5 @@
 mod browser;
+mod config;
 mod git;
 mod herdr;
 mod menu;
@@ -34,9 +35,13 @@ fn build<R: Runtime>(builder: Builder<R>) -> tauri::Result<App<R>> {
             commands::terminal_input,
             commands::terminal_input_bytes,
             commands::terminal_resize,
+            commands::terminal_recolor,
             commands::terminal_detach,
             commands::terminal_ack,
             browser::open_in_browser,
+            config::commands::config_read,
+            config::commands::config_write,
+            config::commands::config_open,
             git::commands::git_branches,
             menu::menu_set,
             notification::notify_in_background,
@@ -44,6 +49,7 @@ fn build<R: Runtime>(builder: Builder<R>) -> tauri::Result<App<R>> {
             spaces::commands::spaces_edit,
             web::commands::web_watch,
             web::commands::web_show,
+            web::commands::web_picture,
             web::commands::web_go,
             web::commands::web_take_focus_back,
         ])

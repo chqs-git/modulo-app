@@ -1,0 +1,31 @@
+[data-theme='olive'] {
+  color-scheme: dark;
+
+  --stage: #1f2118;
+  --sidebar: #191b13;
+  --divider: #34372a;
+  --text: #e6e4d3;
+  --text-secondary: #a3a48c;
+  --text-faint: #6f725b;
+  --accent: #d6a45c;
+  --good: #a3bc6c;
+  --bad: #de7f70;
+  --selection: #454a34;
+
+  --ansi-black: #14150f;
+  --ansi-red: #de7f70;
+  --ansi-green: #a3bc6c;
+  --ansi-yellow: #d6a45c;
+  --ansi-blue: #84a9b0;
+  --ansi-magenta: #b795b0;
+  --ansi-cyan: #83b59b;
+  --ansi-white: #cbc9b6;
+  --ansi-bright-black: #6f725b;
+  --ansi-bright-red: #ec9b8d;
+  --ansi-bright-green: #bcd388;
+  --ansi-bright-yellow: #e8bf80;
+  --ansi-bright-blue: #a3c4ca;
+  --ansi-bright-magenta: #cfb0c9;
+  --ansi-bright-cyan: #a2cfb7;
+  --ansi-bright-white: #f4f2e4;
+}

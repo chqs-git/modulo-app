@@ -4,7 +4,7 @@ use serde_json::Value;
 use tauri::ipc::{Channel, InvokeResponseBody};
 use tauri::State;
 
-use super::client::{AttachRequest, Client};
+use super::client::{AttachRequest, Client, Display};
 use super::connection::Output;
 use super::error::Error;
 use super::events::{Update, Watch};
@@ -104,6 +104,15 @@ pub fn terminal_resize(
     rows: u16,
 ) -> Result<(), Error> {
     views.with(view, |attachment| attachment.resize(cols, rows))
+}
+
+#[tauri::command]
+pub fn terminal_recolor(
+    views: State<Arc<Views>>,
+    view: u32,
+    display: Display,
+) -> Result<(), Error> {
+    views.with(view, |attachment| attachment.recolor(&display))
 }
 
 #[tauri::command]

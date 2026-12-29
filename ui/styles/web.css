@@ -50,3 +50,4 @@
   margin: 0 var(--space-xs) var(--space-xs);
   color: var(--text-secondary);
 }
+.web-page .picture { width: 100%; height: 100%; }

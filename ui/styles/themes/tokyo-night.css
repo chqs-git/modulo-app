@@ -1,0 +1,31 @@
+[data-theme='tokyo-night'] {
+  color-scheme: dark;
+
+  --stage: #1a1b26;
+  --sidebar: #16161e;
+  --divider: #292e42;
+  --text: #c0caf5;
+  --text-secondary: #828bb8;
+  --text-faint: #565f89;
+  --accent: #ff9e64;
+  --good: #9ece6a;
+  --bad: #f7768e;
+  --selection: #33467c;
+
+  --ansi-black: #15161e;
+  --ansi-red: #f7768e;
+  --ansi-green: #9ece6a;
+  --ansi-yellow: #e0af68;
+  --ansi-blue: #7aa2f7;
+  --ansi-magenta: #bb9af7;
+  --ansi-cyan: #7dcfff;
+  --ansi-white: #a9b1d6;
+  --ansi-bright-black: #565f89;
+  --ansi-bright-red: #ff899d;
+  --ansi-bright-green: #9fe044;
+  --ansi-bright-yellow: #faba4a;
+  --ansi-bright-blue: #8db0ff;
+  --ansi-bright-magenta: #c7a9ff;
+  --ansi-bright-cyan: #a4daff;
+  --ansi-bright-white: #c0caf5;
+}

@@ -1,6 +1,7 @@
 import { commands } from '../commands/table.js';
 import { showAlert } from '../lib/alert.js';
 import { isStageCovered, whenCoverChanges } from '../lib/cover.js';
+import { closeDialog } from '../lib/dialog.js';
 import { dropNextFocus, redraw } from '../lib/redraw.js';
 import { Channel, invoke } from '../lib/tauri.js';
 import { closeMenu } from '../menus/menu.js';
@@ -52,6 +53,7 @@ const reactions = {
   // The page has the keyboard already, and giving it to the app first would close what the click opened.
   clicked(id, view) {
     closeMenu();
+    closeDialog();
     leaveEditing();
     showPane(id);
     dropNextFocus();
@@ -64,7 +66,9 @@ const hasNoFocus = ({ activeElement: focused, body }) => focused === body || !fo
 
 function onCoverChange() {
   syncWebPanes();
-  if (!isStageCovered() && hasNoFocus(document)) openWebView(current().pane?.id)?.focus();
+  // A page still in view would keep the keyboard.
+  if (isStageCovered()) invoke('web_take_focus_back').catch(showAlert);
+  else if (hasNoFocus(document)) openWebView(current().pane?.id)?.focus();
 }
 
 // A page takes the keyboard when it focuses a field of its own.

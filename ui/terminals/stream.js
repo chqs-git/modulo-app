@@ -34,6 +34,7 @@ export function openStream(request, { write, ended }) {
     // Old mouse reports: a string holding one byte per character.
     inputBytes: (data) => type('terminal_input_bytes', { bytes: Array.from(data, (character) => character.charCodeAt(0)) }),
     resize: (cols, rows) => send('terminal_resize', { cols, rows }).catch(ignore),
+    recolor: (display) => send('terminal_recolor', { display }).catch(ignore),
     close() {
       open = false;
       view.then((id) => invoke('terminal_detach', { view: id })).catch(ignore);

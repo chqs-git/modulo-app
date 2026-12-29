@@ -1,11 +1,9 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { newsBetween, snapshotOf } from '../ui/attention/change.js';
-import { matches, selectsText, symbols } from '../ui/commands/shortcuts.js';
+import { isShortcut, matches, NATIVE, selectsText, symbols } from '../ui/commands/shortcuts.js';
 import { commands } from '../ui/commands/table.js';
 import { findEntries } from '../ui/palette/match.js';
-
-const NATIVE = ['Cmd+Z', 'Shift+Cmd+Z', 'Cmd+X', 'Cmd+C', 'Cmd+V', 'Cmd+A', 'Cmd+M', 'Cmd+H', 'Alt+Cmd+H', 'Cmd+Q', 'Ctrl+Cmd+F'];
 
 test('no two commands share an id or a shortcut', () => {
   const shortcuts = [...NATIVE, ...commands.map(({ shortcut }) => shortcut)];
@@ -14,7 +12,7 @@ test('no two commands share an id or a shortcut', () => {
 });
 
 test('every shortcut keeps its key on any keyboard layout', () => {
-  for (const { shortcut } of commands) assert.match(shortcut, /^((Ctrl|Alt|Shift|Cmd)\+)+([A-Z]|Arrow(Up|Down|Left|Right))$/);
+  for (const { shortcut } of commands) assert.ok(isShortcut(shortcut), shortcut);
 });
 
 test('every command has something to run', async () => {
@@ -34,9 +32,11 @@ test('a shortcut matches its own keys only', () => {
 
 test('the palette finds entries by any of their words', () => {
   const entries = [{ label: 'Close tab' }, { label: 'vim', detail: 'Tab in korvo' }, { label: 'Tab bar' }];
+  entries.push({ label: 'Edit appearance', keywords: 'theme' });
   const labels = (typed) => findEntries(entries, typed).map(({ label }) => label);
   assert.deepEqual(labels('tab'), ['Tab bar', 'vim', 'Close tab']);
   assert.deepEqual(labels('korvo VIM'), ['vim']);
+  assert.deepEqual(labels('theme'), ['Edit appearance']);
   assert.deepEqual(labels('nothing'), []);
   assert.equal(labels(' ').length, entries.length);
 });

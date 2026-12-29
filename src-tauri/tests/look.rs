@@ -18,7 +18,7 @@ fn page_files(folder: &Path) -> Vec<PathBuf> {
     let entries = fs::read_dir(folder).unwrap().map(|entry| entry.unwrap());
     entries
         .flat_map(|entry| match entry.path() {
-            path if path.ends_with("vendor") => vec![],
+            path if path.ends_with("vendor") || path.ends_with("styles/themes") => vec![],
             path if path.is_dir() => page_files(&path),
             path => vec![path],
         })
@@ -68,7 +68,7 @@ fn breaks_the_rule(line: &str, is_css: bool) -> bool {
 }
 
 #[test]
-fn only_the_token_file_sets_colours_fonts_and_sizes() {
+fn only_tokens_and_themes_set_colours_fonts_and_sizes() {
     let ui = Path::new(env!("CARGO_MANIFEST_DIR")).join("../ui");
     let files = page_files(&ui);
     assert!(files.len() > 10);

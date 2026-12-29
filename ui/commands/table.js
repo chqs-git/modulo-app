@@ -1,8 +1,10 @@
-// Written the way Tauri's menu reads them. Letters and arrows only: macOS moves other keys on some layouts.
+// Written the way Tauri's menu reads them. The settings file can change every shortcut.
 export const commands = [
   { id: 'palette.open', group: 'View', title: 'Command palette', shortcut: 'Cmd+K' },
   { id: 'sidebar.focus', group: 'View', title: 'Focus the sidebar', shortcut: 'Cmd+S' },
   { id: 'attention.go', group: 'View', title: 'Go to the pane that needs you', shortcut: 'Cmd+J' },
+  { id: 'appearance.open', group: 'View', title: 'Edit appearance', shortcut: 'Shift+Cmd+A', keywords: 'theme' },
+  { id: 'config.edit', group: 'View', title: 'Edit config.json', shortcut: 'Shift+Cmd+E' },
   { id: 'help.open', group: 'View', title: 'Keyboard shortcuts', shortcut: 'Shift+Cmd+K' },
 
   { id: 'space.new', group: 'Space', title: 'New space', shortcut: 'Cmd+N' },
@@ -35,3 +37,9 @@ export const commands = [
 
 export const commandGroups = [...new Set(commands.map(({ group }) => group))]
   .map((title) => ({ title, commands: commands.filter(({ group }) => group === title) }));
+
+export const usualShortcuts = Object.fromEntries(commands.map(({ id, shortcut }) => [id, shortcut]));
+
+export function remapShortcuts(shortcuts) {
+  for (const command of commands) command.shortcut = shortcuts[command.id];
+}

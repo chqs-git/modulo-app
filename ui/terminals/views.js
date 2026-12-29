@@ -7,6 +7,10 @@ export function terminalView({ id, options }) {
   return views.get(id);
 }
 
+export function restyleTerminals() {
+  for (const view of views.values()) view.restyle();
+}
+
 export function closeViewsExcept(paneIds) {
   for (const [id, view] of views) {
     if (paneIds.has(id)) continue;

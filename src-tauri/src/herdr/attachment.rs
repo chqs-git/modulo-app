@@ -1,8 +1,11 @@
 use std::sync::Arc;
 
+use serde_json::json;
+
+use super::client::Display;
 use super::connection::Sender;
 use super::error::Error;
-use super::wire::{CLOSE, CREDIT, DATA, RESIZE};
+use super::wire::{CLOSE, CREDIT, DATA, FACTS, RESIZE};
 
 pub struct Attachment {
     pub(super) sender: Arc<Sender>,
@@ -17,6 +20,12 @@ impl Attachment {
     pub fn resize(&self, cols: u16, rows: u16) -> Result<(), Error> {
         let size = [cols.to_le_bytes(), rows.to_le_bytes()].concat();
         self.sender.send(self.channel, RESIZE, &size)
+    }
+
+    // Attaching again would do too, but tells the program it was resized, and shells then draw a new prompt.
+    pub fn recolor(&self, display: &Display) -> Result<(), Error> {
+        let facts = json!(display).to_string();
+        self.sender.send(self.channel, FACTS, facts.as_bytes())
     }
 
     pub fn acknowledge(&self, bytes: u32) -> Result<(), Error> {
