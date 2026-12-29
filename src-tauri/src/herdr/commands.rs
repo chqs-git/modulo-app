@@ -88,6 +88,15 @@ pub fn terminal_input(views: State<Arc<Views>>, view: u32, data: String) -> Resu
 }
 
 #[tauri::command]
+pub fn terminal_input_bytes(
+    views: State<Arc<Views>>,
+    view: u32,
+    bytes: Vec<u8>,
+) -> Result<(), Error> {
+    views.with(view, |attachment| attachment.input(&bytes))
+}
+
+#[tauri::command]
 pub fn terminal_resize(
     views: State<Arc<Views>>,
     view: u32,

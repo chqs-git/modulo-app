@@ -70,7 +70,6 @@
   outline: var(--focus-ring) solid var(--accent);
   outline-offset: calc(-1 * var(--focus-ring));
 }
-.pane .code { font: var(--font-code); -webkit-user-select: text; user-select: text; }
 .pane .hidden-count { position: absolute; right: var(--space-s); bottom: var(--space-s); }
 
 .placeholder {

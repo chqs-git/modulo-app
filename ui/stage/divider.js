@@ -23,6 +23,7 @@ function drag(handle, pointer, horizontal, first, second) {
   const to = after.getBoundingClientRect();
   const start = horizontal ? from.left : from.top;
   const length = (horizontal ? to.right : to.bottom) - start;
+  const sizes = [before.style.flexGrow, after.style.flexGrow];
   const total = first.size + second.size;
   let share = null;
 
@@ -39,6 +40,8 @@ function drag(handle, pointer, horizontal, first, second) {
     handle.onlostpointercapture = null;
     if (share !== null) {
       await edit('resize_panes', { before: panesIn(first.node)[0].id, after: panesIn(second.node)[0].id, share });
+      // A saved size is redrawn from the layout. One that failed has to go back.
+      [before.style.flexGrow, after.style.flexGrow] = sizes;
     }
     release();
   };

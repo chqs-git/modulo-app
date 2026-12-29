@@ -1,16 +1,13 @@
 import { el } from '../lib/dom.js';
-import { terminalAt, terminalFolder, terminalTitle } from '../terminals/model.js';
-
-function terminalBody({ options }) {
-  const terminal = terminalAt(options.terminal);
-  const state = terminal && terminal.finished_ms == null ? terminalFolder(options.terminal) : 'This terminal has ended';
-  return el('div', { className: 'code' },
-    el('div', { textContent: terminalTitle(options.terminal) }),
-    el('div', { textContent: state }));
-}
+import { terminalTitle } from '../terminals/model.js';
+import { terminalView } from '../terminals/views.js';
 
 const types = new Map([
-  ['terminal', { title: ({ options }) => terminalTitle(options.terminal), body: terminalBody }],
+  ['terminal', {
+    title: ({ options }) => terminalTitle(options.terminal),
+    body: (pane) => terminalView(pane).element,
+    focus: (pane) => terminalView(pane).focus(),
+  }],
 ]);
 
 const unknown = {
@@ -22,3 +19,4 @@ const typeOf = (pane) => types.get(pane.type) ?? unknown;
 
 export const paneTitle = (pane) => typeOf(pane).title(pane);
 export const paneBody = (pane) => typeOf(pane).body(pane);
+export const focusPaneBody = (pane) => typeOf(pane).focus?.(pane);

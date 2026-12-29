@@ -6,7 +6,7 @@ use std::time::{Duration, Instant};
 use serde_json::{json, Value};
 
 use super::attachment::Attachment;
-use super::client::{AttachRequest, Client};
+use super::client::{AttachRequest, Client, Display};
 use super::connection::Output;
 use super::events::{Update, Watch};
 use super::testing::{client_for, Session};
@@ -34,6 +34,10 @@ impl View {
             cols: 80,
             rows: 24,
             history: 0,
+            display: Display {
+                bg: Some("#fcfbf9".into()),
+                ..Display::default()
+            },
         };
         let on_output = Box::new(move |piece| drop(send.send(piece)));
         Self {
@@ -144,6 +148,18 @@ fn an_attached_terminal_takes_input_and_resizes() {
     let kill = json!({ "terminal": terminal });
     client.call("terminal.kill", kill).unwrap();
     assert_eq!(view.end()["reason"], "killed");
+}
+
+#[test]
+fn programs_learn_the_background_of_the_view() {
+    let session = Session::new();
+    let client = session.isolated();
+    let ask = r"stty raw -echo; read go; printf '\033]11;?\007'; cat -v";
+    let mut view = View::open(&client, &run(&client, ask));
+
+    view.attachment.input(b"\n").unwrap();
+
+    view.wait_for("rgb:fcfc/fbfb/f9f9");
 }
 
 #[test]
