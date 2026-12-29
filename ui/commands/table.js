@@ -20,6 +20,7 @@ export const commands = [
 
   { id: 'pane.split-right', group: 'Pane', title: 'Split right', shortcut: 'Cmd+D' },
   { id: 'pane.split-down', group: 'Pane', title: 'Split down', shortcut: 'Shift+Cmd+D' },
+  { id: 'pane.cycle', group: 'Pane', title: 'Cycle through panes', shortcut: 'Cmd+P', repeats: true },
   { id: 'pane.next', group: 'Pane', title: 'Next pane', shortcut: 'Shift+Cmd+ArrowRight', repeats: true },
   { id: 'pane.previous', group: 'Pane', title: 'Previous pane', shortcut: 'Shift+Cmd+ArrowLeft', repeats: true },
   { id: 'pane.rename', group: 'Pane', title: 'Rename pane', shortcut: 'Cmd+R' },

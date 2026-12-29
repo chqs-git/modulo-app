@@ -51,6 +51,7 @@ export const actions = {
 
   'pane.split-right': (shown) => split(shown, 'right'),
   'pane.split-down': (shown) => split(shown, 'down'),
+  'pane.cycle': (shown) => stepPane(shown, 1),
   'pane.next': (shown) => stepPane(shown, 1),
   'pane.previous': (shown) => stepPane(shown, -1),
   'pane.rename': ({ pane }) => pane?.type === 'terminal' && renamePane(pane, 'title'),
