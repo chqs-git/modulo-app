@@ -6,6 +6,7 @@ import { paneIds, panesIn, panesOfSpace } from '../spaces/layout.js';
 import { current } from '../spaces/selection.js';
 import { layout } from '../spaces/store.js';
 import { closeViewsExcept } from '../terminals/views.js';
+import { closeWebViewsExcept } from '../web/views.js';
 import { divider } from './divider.js';
 import { paneView } from './pane.js';
 import { paneTitle } from './paneTypes.js';
@@ -46,11 +47,14 @@ function content({ space, tab }) {
   return el('div', { className: 'layout' }, nodeView(tab.layout));
 }
 
+// Web panes save every address they move to, which changes nothing here.
+const withoutAddress = (key, value) => (key === 'url' ? undefined : value);
+
 // Moving a terminal in the page drops its focus and selection, so an unchanged body stays where it is.
 function body(shown) {
   const { space, tab } = shown;
   const hidden = tab && panesIn(tab.layout).map(({ id }) => layout.hidden[id]);
-  const drawnFrom = JSON.stringify([space?.id, tab, hidden]);
+  const drawnFrom = JSON.stringify([space?.id, tab, hidden], withoutAddress);
   if (!tab || drawnFrom !== shownBody.drawnFrom) shownBody = { element: content(shown), drawnFrom };
   return shownBody.element;
 }
@@ -76,7 +80,9 @@ export function drawStage() {
   const bars = [header(space, pane), space?.tabs.length > 1 && tabStrip(space, tab)].filter(Boolean);
   replaceStage(bars, body(shown));
   if (tab) labelPanes(tab);
-  closeViewsExcept(new Set(paneIds(layout.spaces.flatMap(panesOfSpace))));
+  const kept = new Set(paneIds(layout.spaces.flatMap(panesOfSpace)));
+  closeViewsExcept(kept);
+  closeWebViewsExcept(kept);
   const strip = $('.tabs');
   if (strip) strip.scrollLeft = scrolled;
   if (tab?.id !== shownTab) $('.tab.selected')?.scrollIntoView({ inline: 'nearest' });

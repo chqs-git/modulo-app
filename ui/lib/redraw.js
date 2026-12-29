@@ -44,6 +44,10 @@ export function redraw(focus = null) {
   });
 }
 
+export function dropNextFocus() {
+  focusNext = null;
+}
+
 export function holdRedraw() {
   holds += 1;
   return () => {

@@ -19,7 +19,7 @@ pub async fn open_in_browser(url: String) -> Result<(), Error> {
 }
 
 // Terminal output picks the link, and `open` would also launch files and apps.
-fn web_address(url: &str) -> Result<Url, Error> {
+pub fn web_address(url: &str) -> Result<Url, Error> {
     Url::parse(url)
         .ok()
         .filter(|url| matches!(url.scheme(), "http" | "https"))

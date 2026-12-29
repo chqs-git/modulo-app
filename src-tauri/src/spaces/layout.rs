@@ -75,6 +75,16 @@ impl Node {
         }
     }
 
+    pub fn pane_mut(&mut self, id: &str) -> Option<&mut Pane> {
+        match self {
+            Node::Pane(pane) => (pane.id == id).then_some(pane),
+            Node::Split(split) => {
+                let mut children = split.children.iter_mut();
+                children.find_map(|child| child.node.pane_mut(id))
+            }
+        }
+    }
+
     pub fn holds(&self, pane: &str) -> bool {
         self.panes().iter().any(|held| held.id == pane)
     }

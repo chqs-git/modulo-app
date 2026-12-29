@@ -15,6 +15,7 @@
 .choice { display: block; width: 100%; padding: var(--space-xs) var(--space-s); border-radius: var(--radius); }
 .choice:hover { background: var(--row-hover); }
 .choice.danger { color: var(--bad); }
+.choice.info { color: var(--info); }
 
 .grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-xs); }
 .grid:not(:last-child) { margin-bottom: var(--space-xs); }

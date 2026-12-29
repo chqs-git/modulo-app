@@ -45,12 +45,17 @@ export function openTab(space, tab) {
   focusCurrentPane();
 }
 
-export function selectPane(id) {
+// Without giving it the focus.
+export function showPane(id) {
   for (const space of layout.spaces) {
     const tab = space.tabs.find((candidate) => panesIn(candidate.layout).some((pane) => pane.id === id));
     if (!tab) continue;
     selection.panes[tab.id] = id;
     selectTab(space, tab);
-    redraw(`pane:${id}`);
   }
+}
+
+export function selectPane(id) {
+  showPane(id);
+  redraw(`pane:${id}`);
 }

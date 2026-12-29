@@ -1,0 +1,52 @@
+.web-view { position: absolute; inset: 0; display: flex; flex-direction: column; }
+
+.web-bar {
+  position: relative;
+  display: flex;
+  flex: none;
+  gap: var(--space-xs);
+  align-items: center;
+  padding: var(--space-xs) var(--space-s);
+}
+.web-bar .address {
+  flex: 1;
+  min-width: 0;
+  padding: var(--space-xs) var(--space-s);
+  border: none;
+  border-radius: var(--radius);
+  background: var(--sidebar);
+  color: var(--text-secondary);
+}
+.web-bar .address:focus { color: var(--text); }
+
+.web-bar progress {
+  position: absolute;
+  inset: auto 0 0;
+  width: 100%;
+  height: var(--progress-height);
+  appearance: none;
+}
+.web-bar progress::-webkit-progress-bar { background: none; }
+.web-bar progress::-webkit-progress-value { background: var(--accent); transition: width 200ms; }
+/* Quick pages are done before it shows. */
+.web-bar:has(progress:not([hidden]))::after {
+  content: 'Loading…';
+  position: absolute;
+  right: calc(2 * var(--space-s));
+  padding-left: var(--space-s);
+  background: var(--sidebar);
+  color: var(--text-secondary);
+  pointer-events: none;
+  animation: appear 0s 400ms backwards;
+}
+@keyframes appear { from { opacity: 0; } }
+
+/* The native view covers this box, so the margin is what keeps the dividers within reach. */
+.web-page {
+  display: grid;
+  flex: 1;
+  place-items: center;
+  min-height: 0;
+  margin: 0 var(--space-xs) var(--space-xs);
+  color: var(--text-secondary);
+}

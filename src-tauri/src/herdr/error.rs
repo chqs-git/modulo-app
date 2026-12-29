@@ -29,3 +29,9 @@ impl Error {
         Self::new(kind.unwrap_or("unknown"), message)
     }
 }
+
+impl From<tauri::Error> for Error {
+    fn from(error: tauri::Error) -> Self {
+        Self::new("internal", error.to_string())
+    }
+}

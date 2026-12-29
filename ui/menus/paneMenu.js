@@ -1,4 +1,4 @@
-import { closeAndFocus, movePane, movePaneToNewTab, openBeside, splitPane } from '../spaces/actions.js';
+import { closeAndFocus, movePane, movePaneToNewTab, openBeside, splitPane, turnIntoWebPane } from '../spaces/actions.js';
 import { panesIn, panesOfSpace } from '../spaces/layout.js';
 import { paneTitle } from '../stage/paneTypes.js';
 import { givenName, renameTerminal, terminalTitle } from '../terminals/model.js';
@@ -33,10 +33,14 @@ function moveItem(space, tab, pane) {
 
 export const closePaneItem = (pane) => closeItem('Close pane', [pane], () => closeAndFocus('close_pane', { pane: pane.id }));
 
+const turnIntoWebItem = (pane) => (
+  { ...closeItem('Turn into a web pane', [pane], () => turnIntoWebPane(pane.id)), tone: 'info' });
+
 export function paneMenu(space, pane) {
   const tab = space.tabs.find(({ layout }) => panesIn(layout).some(({ id }) => id === pane.id));
   return [
     sideGrid('Split', (side) => splitPane(space, pane.id, side)),
+    pane.type !== 'web' && turnIntoWebItem(pane),
     renameItem(pane),
     moveItem(space, tab, pane),
     moveToSpaceItem(space, tab),

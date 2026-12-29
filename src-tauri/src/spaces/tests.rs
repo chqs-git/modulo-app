@@ -281,6 +281,47 @@ fn closing_leaves_panes_the_user_had_not_seen() {
 }
 
 #[test]
+fn a_pane_keeps_the_options_it_is_not_given() {
+    let Sample {
+        mut document,
+        second,
+        ..
+    } = sample();
+    let page = json!({ "type": "web", "options": { "url": "https://a.test/", "zoom": 2 } });
+    let open = json!({ "action": "split_pane", "target": second, "side": "down", "pane": page });
+    let web = created(&mut document, open);
+    let set = |pane: &str| json!({ "action": "set_pane_options", "pane": pane, "options": { "url": "https://b.test/" } });
+
+    apply(&mut document, set(&web));
+
+    let kept = document.panes().find(|pane| pane.id == web).unwrap();
+    assert_eq!(kept.options, json!({ "url": "https://b.test/", "zoom": 2 }));
+    let gone = try_apply(&mut document, set("p99")).unwrap_err();
+    assert_eq!(gone.kind, "not_found");
+}
+
+#[test]
+fn a_replaced_pane_gives_up_its_place_and_its_terminal() {
+    let Sample {
+        mut document,
+        second,
+        ..
+    } = sample();
+    let replace = json!({ "action": "replace_pane", "pane": second, "with": shell("t9") });
+
+    let change = apply(&mut document, replace.clone());
+
+    assert_eq!(
+        drawn(&document, 0, 0),
+        "row(t1:1.0 column(t9:1.0 t3:1.0):1.0)"
+    );
+    assert_eq!(change.closed[0].terminal(), Some("t2"));
+    assert_ne!(change.created.unwrap(), second);
+    let again = try_apply(&mut document, replace).unwrap_err();
+    assert_eq!(again.kind, "not_found");
+}
+
+#[test]
 fn a_terminal_is_placed_only_once() {
     let Sample {
         mut document,

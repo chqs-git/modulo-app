@@ -22,9 +22,16 @@ export function reload() {
 }
 
 export async function edit(action, fields = {}) {
+  return change(action, fields, clearAlert);
+}
+
+// For edits the user did not make, which must not take away an alert they have not read.
+export const editQuietly = (action, fields) => change(action, fields, () => {});
+
+async function change(action, fields, succeeded) {
   try {
     const created = await invoke('spaces_edit', { edit: { action, ...fields } });
-    clearAlert();
+    succeeded();
     await reload();
     return created;
   } catch (error) {

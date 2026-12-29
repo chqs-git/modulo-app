@@ -2,6 +2,7 @@ import { el } from '../lib/dom.js';
 import { agentIcon } from '../spaces/icons.js';
 import { givenIcon, terminalStatus, terminalTitle } from '../terminals/model.js';
 import { terminalView } from '../terminals/views.js';
+import { webTitle, webView } from '../web/views.js';
 
 const types = new Map([
   ['terminal', {
@@ -10,6 +11,11 @@ const types = new Map([
     title: ({ options }) => terminalTitle(options.terminal),
     body: (pane) => terminalView(pane).element,
     focus: (pane) => terminalView(pane).focus(),
+  }],
+  ['web', {
+    title: webTitle,
+    body: (pane) => webView(pane).element,
+    focus: (pane) => webView(pane).focus(),
   }],
 ]);
 
