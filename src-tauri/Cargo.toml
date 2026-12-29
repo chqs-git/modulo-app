@@ -29,3 +29,7 @@ tauri = { version = "2", features = ["test"] }
 [[test]]
 name = "web_panes"
 harness = false
+
+[[test]]
+name = "html_panes"
+harness = false

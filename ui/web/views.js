@@ -6,8 +6,16 @@ const views = new Map();
 export const openWebView = (id) => views.get(id);
 
 export function webView({ id, options }) {
-  if (!views.has(id)) views.set(id, createWebView(id, options?.url ?? ''));
+  if (!views.has(id)) views.set(id, Object.assign(createWebView(id, options?.url ?? ''), { sentAt: options?.sent?.at }));
   return views.get(id);
+}
+
+// Only `modulo pane update` changes `sent`. A new `url` alone is an address the page moved to.
+export function openSentAddress({ id, options }) {
+  const view = views.get(id);
+  if (!view || view.sentAt === options?.sent?.at) return;
+  Object.assign(view, { sentAt: options.sent.at, saved: options.url });
+  view.open(options.sent.url);
 }
 
 export function webTitle({ id, options }) {

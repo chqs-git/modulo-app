@@ -1,0 +1,15 @@
+/* Without any specificity, so everything a page sets wins. */
+:where(body) { margin: var(--space-l); color: var(--text); font: var(--font-shell); }
+:where(a) { color: var(--accent); }
+:where(code, pre, textarea) { font: var(--font-code); }
+:where(input, select, textarea, button) {
+  box-sizing: border-box;
+  padding: var(--space-xs) var(--space-s);
+  border: var(--line) solid var(--divider);
+  border-radius: var(--radius);
+  background: var(--stage);
+  color: inherit;
+}
+:where(input, select, button) { font: inherit; }
+:where(button, input[type='submit']) { background: var(--sidebar); }
+:where(input, select, textarea, button):focus-visible { outline: var(--focus-ring) solid var(--accent); }

@@ -1,4 +1,5 @@
 import { el } from '../lib/dom.js';
+import { htmlTitle, htmlView } from '../html/views.js';
 import { agentIcon } from '../spaces/icons.js';
 import { givenIcon, terminalStatus, terminalTitle } from '../terminals/model.js';
 import { terminalView } from '../terminals/views.js';
@@ -16,6 +17,11 @@ const types = new Map([
     title: webTitle,
     body: (pane) => webView(pane).element,
     focus: (pane) => webView(pane).focus(),
+  }],
+  ['html', {
+    title: htmlTitle,
+    body: (pane) => htmlView(pane).slot,
+    focus: (pane) => htmlView(pane).focus(),
   }],
 ]);
 

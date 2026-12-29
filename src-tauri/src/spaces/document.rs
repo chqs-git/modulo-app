@@ -4,7 +4,7 @@ use serde_json::Value;
 use super::layout::Node;
 use crate::herdr::Error;
 
-const TERMINAL: &str = "terminal";
+pub const TERMINAL: &str = "terminal";
 
 // Unknown fields are refused: dropping what a newer modulo wrote would lose it on the next edit.
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]

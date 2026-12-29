@@ -20,4 +20,4 @@ mod progress;
 
 pub use commands::{Place, WebPane};
 pub use events::Watching;
-pub use native::{popup_takes, show, take_picture, watch_clicks};
+pub use native::{popup_takes, show, take_picture, watch_presses};

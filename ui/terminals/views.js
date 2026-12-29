@@ -2,8 +2,12 @@ import { createTerminalView } from './view.js';
 
 const views = new Map();
 
-export function terminalView({ id, options }) {
-  if (!views.has(id)) views.set(id, createTerminalView(options.terminal));
+// `modulo pane update` puts another terminal in the same pane.
+export function terminalView({ id, options: { terminal } }) {
+  const open = views.get(id);
+  if (open?.address === terminal) return open;
+  open?.close();
+  views.set(id, createTerminalView(terminal));
   return views.get(id);
 }
 

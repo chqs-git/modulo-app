@@ -24,7 +24,7 @@ pub fn popup_takes(_command: &str) -> bool {
     false
 }
 
-pub fn watch_clicks<R: Runtime>(_app: &AppHandle<R>) {}
+pub fn watch_presses<R: Runtime>(_app: &AppHandle<R>) {}
 
 fn unavailable() -> Error {
     Error::new("unavailable", "web panes need macOS")

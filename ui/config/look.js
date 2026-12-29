@@ -12,6 +12,13 @@ export function usualTokens() {
 
 export const isFont = (value) => CSS.supports('font', value);
 
+// For pages in frames, which the tokens do not reach.
+export function currentLook() {
+  const style = getComputedStyle(document.documentElement);
+  const names = Object.keys(usualTokens()).map((name) => `--${name}`);
+  return { tokens: Object.fromEntries(names.map((name) => [name, style.getPropertyValue(name)])), scheme: style.colorScheme };
+}
+
 export const currentTheme = () => document.documentElement.dataset.theme;
 
 export function applyLook({ theme, tokens }) {

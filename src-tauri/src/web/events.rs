@@ -29,6 +29,9 @@ pub enum Change {
     Downloaded { name: String, saved: bool },
     Title(String),
     Clicked,
+    Typed,
+    // On the app's own page, so in no pane.
+    AppPressed { left: f64, top: f64 },
 }
 
 pub fn tell<R: Runtime>(app: &AppHandle<R>, pane: &str, change: Change) {

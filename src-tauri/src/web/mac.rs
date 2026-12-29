@@ -6,7 +6,7 @@ use std::rc::Rc;
 use block2::RcBlock;
 use objc2::rc::Retained;
 use objc2::MainThreadMarker;
-use objc2_app_kit::{NSEvent, NSEventMask, NSView, NSWindow};
+use objc2_app_kit::{NSEvent, NSEventMask, NSEventType, NSView, NSWindow};
 use tauri::{AppHandle, LogicalPosition, LogicalSize, Manager, Runtime, Window};
 use tauri_runtime_wry::wry::raw_window_handle::{
     AppKitWindowHandle, HandleError, HasWindowHandle, RawWindowHandle, WindowHandle,
@@ -204,8 +204,8 @@ fn tell_of(view: &NSView, change: Change) {
     }
 }
 
-// A click on a native view never reaches the app's page.
-pub fn watch_clicks<R: Runtime>(app: &AppHandle<R>) {
+// Clicks and keys in a native view never reach the app's page.
+pub fn watch_presses<R: Runtime>(app: &AppHandle<R>) {
     context_menu::prepare(app);
     let page = app.clone();
     TELL.with(|kept| {
@@ -215,12 +215,19 @@ pub fn watch_clicks<R: Runtime>(app: &AppHandle<R>) {
     let app = app.clone();
     let pressed = RcBlock::new(move |event: NonNull<NSEvent>| {
         // SAFETY: AppKit passes a live event.
-        if let Some(pane) = pane_under(unsafe { event.as_ref() }) {
+        let pressed = unsafe { event.as_ref() };
+        if pressed.r#type() == NSEventType::KeyDown {
+            if let Some(pane) = pane_typed_in(pressed) {
+                tell(&app, &pane, Change::Typed);
+            }
+        } else if let Some(pane) = pane_under(pressed) {
             tell(&app, &pane, Change::Clicked);
+        } else if let Some(change) = app_press(pressed) {
+            tell(&app, "", change);
         }
         event.as_ptr()
     });
-    let presses = NSEventMask::LeftMouseDown | NSEventMask::RightMouseDown;
+    let presses = NSEventMask::LeftMouseDown | NSEventMask::RightMouseDown | NSEventMask::KeyDown;
     // SAFETY: the block gives back the event it was given.
     let monitor =
         unsafe { NSEvent::addLocalMonitorForEventsMatchingMask_handler(presses, &pressed) };
@@ -232,6 +239,19 @@ pub fn has_focus<R: Runtime>(window: &Window<R>) -> Result<bool, Error> {
     let focused = native_window(window)?.firstResponder();
     let focused = focused.and_then(|responder| responder.downcast::<NSView>().ok());
     Ok(focused.is_some_and(|focused| pane_holding(&focused).is_some()))
+}
+
+fn app_press(event: &NSEvent) -> Option<Change> {
+    let content = event.window(MainThreadMarker::new()?)?.contentView()?;
+    let place = event.locationInWindow();
+    // AppKit counts from the bottom.
+    let top = content.frame().size.height - place.y;
+    Some(Change::AppPressed { left: place.x, top })
+}
+
+fn pane_typed_in(event: &NSEvent) -> Option<String> {
+    let focused = event.window(MainThreadMarker::new()?)?.firstResponder()?;
+    pane_holding(&*focused.downcast::<NSView>().ok()?)
 }
 
 fn pane_under(event: &NSEvent) -> Option<String> {
