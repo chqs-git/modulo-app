@@ -72,6 +72,13 @@ export function terminalFolder(address) {
   return terminal?.foreground?.cwd ?? terminal?.cwd ?? '';
 }
 
+export const isRemote = (address) => address.includes('/');
+
+export function terminalStatus(address) {
+  const terminal = terminals.get(address);
+  return terminal?.status ? { state: terminal.status.state, since: terminal.status_ms } : null;
+}
+
 export const baseName = (path) => path.split('/').filter(Boolean).pop() ?? path;
 
 // Starts a shell with no parent, or it would end with the terminal modulo was launched from.

@@ -20,16 +20,23 @@
   font: var(--font-small);
 }
 
-.item { display: flex; border-radius: var(--radius); }
+.heading .icon-button { font: var(--font-shell); }
+
+#spaces hr { margin: 0 var(--space-s) var(--space-s); border: none; border-top: var(--line) solid var(--divider); }
+
+.item { position: relative; display: flex; border-radius: var(--radius); }
 .item:hover { background: var(--row-hover); }
 .item.selected { background: var(--row-selected); }
-.item > .icon-button { opacity: 0; }
+/* Laid over the detail, which would otherwise never reach the edge. */
+.item > .icon-button { position: absolute; inset: 0 var(--space-xs) 0 auto; opacity: 0; }
 .item:hover > .icon-button, .item > .icon-button:focus-visible { opacity: 1; }
+.item:has(> .icon-button):is(:hover, :has(> .icon-button:focus-visible)) :is(.detail, .dot) { visibility: hidden; }
 
 .entry {
   display: flex;
   flex: 1;
   gap: var(--space-s);
+  align-items: center;
   min-width: 0;
   padding: var(--space-xs) var(--space-s);
 }
@@ -42,6 +49,26 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+.entry .icon { width: var(--row-icon-size); height: var(--row-icon-size); }
+.selected .entry .icon { background: var(--text-secondary); }
+
+.group { color: var(--text-secondary); }
+.group[aria-expanded='true'] .icon { transform: rotate(90deg); }
+.agent .entry { padding-left: var(--space-l); }
+.agent .name { flex: 1; }
+.agent .detail { flex: none; }
+
+.dot, .ring { --status: var(--status-idle); flex: none; border-radius: 50%; }
+.working { --status: var(--status-working); }
+.blocked { --status: var(--status-blocked); }
+.done { --status: var(--status-done); }
+.error { --status: var(--status-error); }
+.dot { width: var(--dot-size); height: var(--dot-size); margin-left: auto; background: var(--status); }
+.detail + .dot { margin-left: 0; }
+.ring { width: var(--ring-size); height: var(--ring-size); border: var(--ring-line) solid var(--status); }
+.ring.working { border-right-color: var(--status-idle); }
+.ring.blocked { background: var(--status); }
 
 #alert {
   flex: none;

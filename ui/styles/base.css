@@ -26,6 +26,14 @@ button { padding: 0; border: none; background: none; text-align: left; }
 }
 .icon-button:hover { background: var(--row-hover); color: var(--text); }
 
+.icon {
+  flex: none;
+  width: var(--icon-size);
+  height: var(--icon-size);
+  background: var(--text-faint);
+  mask: center / contain no-repeat;
+}
+
 .rename {
   flex: 1;
   width: 100%;

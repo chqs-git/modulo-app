@@ -1,4 +1,5 @@
 import { $, el } from '../lib/dom.js';
+import { icon } from '../lib/icon.js';
 import { holdRedraw } from '../lib/redraw.js';
 
 let close = () => {};
@@ -48,14 +49,14 @@ function row(item, choose) {
   });
 }
 
-function grid(items, choose) {
-  return el('div', { className: 'grid' }, ...items.map((item) => el('button', {
+function grid({ grid: items, wide }, choose) {
+  return el('div', { className: `grid ${wide ? 'wide' : ''}` }, ...items.map((item) => el('button', {
     type: 'button',
     className: 'tile',
     title: item.label,
     ariaLabel: item.label,
     onclick: () => choose(item),
-  }, el('span', { className: `icon ${item.icon}` }))));
+  }, icon(item.icon))));
 }
 
 function show(items, left, top) {
@@ -65,7 +66,7 @@ function show(items, left, top) {
     close();
     return act();
   };
-  menu.replaceChildren(...items.filter(Boolean).map((item) => (item.grid ? grid(item.grid, choose) : row(item, choose))));
+  menu.replaceChildren(...items.filter(Boolean).map((item) => (item.grid ? grid(item, choose) : row(item, choose))));
   position(menu, left, top);
   menu.focus();
 }
