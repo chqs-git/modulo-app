@@ -9,6 +9,8 @@ rust-version = "1.95"
 tauri-build = "2"
 
 [dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
 tauri = { version = "2", features = ["custom-protocol"] }
 
 [dev-dependencies]
