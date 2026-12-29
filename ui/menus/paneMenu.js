@@ -1,0 +1,49 @@
+import { movePane, movePaneToNewTab, openBeside, splitPane } from '../spaces/actions.js';
+import { panesIn, panesOfSpace } from '../spaces/layout.js';
+import { edit } from '../spaces/store.js';
+import { paneTitle } from '../stage/paneTypes.js';
+import { givenName, renameTerminal, terminalTitle } from '../terminals/model.js';
+import { closeItem } from './closeItem.js';
+import { editText } from './rename.js';
+import { moveToSpaceItem } from './tabMenu.js';
+
+const SIDES = ['left', 'right', 'up', 'down'];
+
+const sideGrid = (verb, act) => ({ grid: SIDES.map((side) => ({ label: `${verb} ${side}`, icon: side, act: () => act(side) })) });
+
+function renameItem({ type, options }) {
+  if (type !== 'terminal') return null;
+  const address = options.terminal;
+  return { label: 'Rename', act: () => editText('title', givenName(address), 'Name', (name) => renameTerminal(address, name)) };
+}
+
+function moveItem(space, tab, pane) {
+  const others = panesOfSpace(space).filter(({ id }) => id !== pane.id);
+  const isAlone = panesIn(tab.layout).length === 1;
+  return others.length > 0 && {
+    label: 'Move pane…',
+    items: [
+      !isAlone && { label: 'To a new tab', act: () => movePaneToNewTab(pane.id, space.id) },
+      ...others.map((other) => ({
+        label: `Beside ${paneTitle(other)}…`,
+        items: [sideGrid('Move', (side) => movePane(pane.id, other.id, side))],
+      })),
+    ],
+  };
+}
+
+export function paneMenu(space, pane) {
+  const tab = space.tabs.find(({ layout }) => panesIn(layout).some(({ id }) => id === pane.id));
+  return [
+    sideGrid('Split', (side) => splitPane(space, pane.id, side)),
+    renameItem(pane),
+    moveItem(space, tab, pane),
+    moveToSpaceItem(space, tab),
+    closeItem('Close pane', [pane], () => edit('close_pane', { pane: pane.id })),
+  ];
+}
+
+export const hiddenMenu = (parent, addresses) => addresses.map((address) => ({
+  label: `Show ${terminalTitle(address)}`,
+  act: () => openBeside(parent, 'right', address),
+}));

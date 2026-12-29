@@ -1,0 +1,42 @@
+/* Bundled because WebKit hides fonts the user installed. */
+@font-face {
+  font-family: 'JetBrains Mono';
+  src: url('../fonts/JetBrainsMono-Regular.woff2') format('woff2');
+}
+
+:root {
+  color-scheme: light;
+
+  --stage: #fcfbf9;
+  --sidebar: #f5f4f0;
+  --divider: #e7e6de;
+  --text: #1a1a1a;
+  --text-secondary: #7e7e7d;
+  --text-faint: #c1beb5;
+  --accent: #a85a20;
+  --good: #2b5a38;
+  --bad: #a3393a;
+  --row-hover: color-mix(in srgb, var(--sidebar), var(--text) 4%);
+  --row-selected: color-mix(in srgb, var(--sidebar), var(--text) 8%);
+
+  --font-shell: 13px/1.5 system-ui, sans-serif;
+  --font-small: 11px/1.5 system-ui, sans-serif;
+  --font-code: 12px/1.5 'JetBrains Mono', ui-monospace, monospace;
+
+  --space-xs: 4px;
+  --space-s: 8px;
+  --space-m: 12px;
+  --space-l: 24px;
+  --radius: 6px;
+  --line: 1px;
+  --focus-ring: 2px;
+  --grip: 9px;
+
+  --sidebar-width: 240px;
+  --header-height: 38px;
+  --menu-width: 180px;
+  --tile-height: 40px;
+  --icon-size: 20px;
+  --tab-min-width: 72px;
+  --tab-max-width: 200px;
+}

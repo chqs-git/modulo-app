@@ -1,0 +1,71 @@
+import { $, el } from '../lib/dom.js';
+import { holdRedraw } from '../lib/redraw.js';
+
+let close = () => {};
+
+function position(menu, left, top) {
+  menu.style.left = `${Math.max(0, Math.min(left, innerWidth - menu.offsetWidth))}px`;
+  menu.style.top = `${Math.max(0, Math.min(top, innerHeight - menu.offsetHeight))}px`;
+}
+
+export function openMenu(event, items) {
+  event.preventDefault();
+  event.stopPropagation();
+  close();
+  // A click made with the keyboard has no position.
+  const under = event.currentTarget.getBoundingClientRect();
+  const left = event.clientX || under.left;
+  const top = event.clientY || under.bottom;
+  const cameFrom = document.activeElement;
+  $('#menu').showPopover();
+  watchForClosing(cameFrom, holdRedraw());
+  show(items, left, top);
+}
+
+// Not the browser's own light dismiss: on macOS, releasing the right button that opened a menu closes it.
+function watchForClosing(cameFrom, release) {
+  const menu = $('#menu');
+  const listening = new AbortController();
+  close = () => {
+    close = () => {};
+    listening.abort();
+    menu.hidePopover();
+    cameFrom?.focus();
+    release();
+  };
+  const listen = (type, react) => addEventListener(type, react, { capture: true, signal: listening.signal });
+  listen('pointerdown', (event) => { if (!menu.contains(event.target)) close(); });
+  listen('keydown', (event) => { if (event.key === 'Escape') close(); });
+  listen('blur', (event) => { if (event.target === window) close(); });
+}
+
+function row(item, choose) {
+  return el('button', {
+    type: 'button',
+    className: `choice ${item.danger ? 'danger' : ''}`,
+    textContent: item.label,
+    onclick: () => choose(item),
+  });
+}
+
+function grid(items, choose) {
+  return el('div', { className: 'grid' }, ...items.map((item) => el('button', {
+    type: 'button',
+    className: 'tile',
+    title: item.label,
+    ariaLabel: item.label,
+    onclick: () => choose(item),
+  }, el('span', { className: `icon ${item.icon}` }))));
+}
+
+function show(items, left, top) {
+  const menu = $('#menu');
+  const choose = ({ act, items: next }) => {
+    if (next) return show(next, left, top);
+    close();
+    return act();
+  };
+  menu.replaceChildren(...items.filter(Boolean).map((item) => (item.grid ? grid(item.grid, choose) : row(item, choose))));
+  position(menu, left, top);
+  menu.focus();
+}

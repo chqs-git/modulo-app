@@ -5,7 +5,16 @@
   "identifier": "dev.modulo.desktop",
   "build": { "frontendDist": "../ui" },
   "app": {
-    "windows": [{ "title": "modulo", "width": 1200, "height": 820 }],
+    "withGlobalTauri": true,
+    "windows": [
+      {
+        "title": "modulo",
+        "width": 1200,
+        "height": 820,
+        "titleBarStyle": "Overlay",
+        "hiddenTitle": true
+      }
+    ],
     "security": { "csp": "default-src 'self'; connect-src ipc: http://ipc.localhost" }
   },
   "bundle": { "active": false }
