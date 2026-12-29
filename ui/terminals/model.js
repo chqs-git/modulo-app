@@ -27,17 +27,24 @@ export function applyTerminalEvent({ type, terminal: address, data }) {
 }
 
 const NAME_LABEL = 'modulo.name';
+const ICON_LABEL = 'modulo.icon';
 
-export const givenName = (address) => terminals.get(address)?.labels[NAME_LABEL] ?? '';
+const labelOf = (address, label) => terminals.get(address)?.labels[label] ?? '';
 
-export async function renameTerminal(address, name) {
+export const givenName = (address) => labelOf(address, NAME_LABEL);
+export const givenIcon = (address) => labelOf(address, ICON_LABEL);
+
+async function setLabel(address, label, value) {
   try {
-    const { labels } = await herdr('terminal.label', { terminal: address, labels: { [NAME_LABEL]: name } });
+    const { labels } = await herdr('terminal.label', { terminal: address, labels: { [label]: value } });
     if (terminals.has(address)) terminals.get(address).labels = labels;
   } catch (error) {
     showAlert(error);
   }
 }
+
+export const renameTerminal = (address, name) => setLabel(address, NAME_LABEL, name);
+export const changeTerminalIcon = (address, icon) => setLabel(address, ICON_LABEL, icon);
 
 export function terminalTitle(address) {
   const terminal = terminals.get(address);
@@ -70,6 +77,13 @@ export function endingWith(addresses) {
 export function terminalFolder(address) {
   const terminal = terminals.get(address);
   return terminal?.foreground?.cwd ?? terminal?.cwd ?? '';
+}
+
+export const isRemote = (address) => address.includes('/');
+
+export function terminalStatus(address) {
+  const terminal = terminals.get(address);
+  return terminal?.status ? { state: terminal.status.state, since: terminal.status_ms } : null;
 }
 
 export const baseName = (path) => path.split('/').filter(Boolean).pop() ?? path;

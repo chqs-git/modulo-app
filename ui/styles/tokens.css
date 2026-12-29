@@ -24,6 +24,11 @@
   --row-hover: color-mix(in srgb, var(--sidebar), var(--text) 4%);
   --row-selected: color-mix(in srgb, var(--sidebar), var(--text) 8%);
   --selection: #dcd8cc;
+  --status-idle: var(--text-faint);
+  --status-working: var(--ansi-blue);
+  --status-blocked: var(--accent);
+  --status-done: var(--good);
+  --status-error: var(--bad);
 
   --ansi-black: #1a1a1a;
   --ansi-red: #a3393a;
@@ -60,6 +65,10 @@
   --menu-width: 180px;
   --tile-height: 40px;
   --icon-size: 20px;
+  --row-icon-size: 16px;
+  --dot-size: 7px;
+  --ring-size: 11px;
+  --ring-line: 2px;
   --tab-min-width: 72px;
   --tab-max-width: 200px;
 }

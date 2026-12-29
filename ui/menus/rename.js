@@ -4,8 +4,10 @@ import { holdRedraw, redraw } from '../lib/redraw.js';
 export function editText(key, value, label, keep) {
   const shown = document.querySelector(`[data-key="${CSS.escape(key)}"]`);
   if (!shown) return;
-  const release = holdRedraw();
   const field = el('input', { className: 'rename', value, spellcheck: false, ariaLabel: label, placeholder: label });
+  // Hands the focus back to what it stood in for.
+  field.dataset.key = key;
+  const release = holdRedraw();
   let done = false;
   const finish = async (kept) => {
     if (done) return;

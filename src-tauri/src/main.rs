@@ -1,4 +1,5 @@
 mod browser;
+mod git;
 mod herdr;
 mod spaces;
 
@@ -30,6 +31,7 @@ fn build<R: Runtime>(builder: Builder<R>) -> tauri::Result<App<R>> {
             commands::terminal_detach,
             commands::terminal_ack,
             browser::open_in_browser,
+            git::commands::git_branches,
             spaces::commands::spaces_read,
             spaces::commands::spaces_edit,
         ])
