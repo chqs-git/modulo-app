@@ -1,0 +1,33 @@
+Open and use panes in modulo, also while the app is closed.
+
+Usage: modulo pane <command> [options]
+
+  open <content> [where]     open a pane and print its id
+  update <pane> <content>    put something else in it, of the same kind
+  read <pane>                a terminal's text, or an HTML pane's text and form values
+                             (--lines N: also N lines of a terminal's history)
+  wait <pane>                until its program finishes or its form is submitted, then
+                             print the exit code or the values (--timeout SECONDS)
+  move <pane> [where]        put it somewhere else, or show a hidden terminal
+  focus <pane>               go to it, once the user stops typing
+  close <pane>               close it, and end its program
+  list                       every pane and hidden terminal, one JSON object per line
+
+Content
+  --run "npm test"           a program in a terminal (--cwd FOLDER: where it runs)
+  --html form.html           an HTML page, or `-` to read it from stdin
+  --web https://example.com  a web page
+  --type NAME                a pane of a plugin (--options JSON: what it is given.
+                             An update keeps the options it leaves out)
+
+Where
+  --place right              or left, up, down, tab, or hidden for a program to run out of
+                             sight. A hidden terminal is named by its address, like t7
+  --beside <pane>            the pane to put it next to. Without it, the one this runs in,
+                             or a new tab in the first space when it runs in none
+
+An HTML pane is sandboxed: it cannot reach the app or your files. Submitting a form keeps
+its values for `wait`, unless the page handles `submit` itself with `preventDefault`. Fields
+need a `name`. Password fields are refused, because what is typed is saved to disk.
+
+  id=$(modulo pane open --html form.html) && modulo pane wait "$id"

@@ -1,7 +1,9 @@
 mod browser;
+pub mod cli;
 mod config;
 mod git;
 mod herdr;
+pub mod html;
 mod menu;
 mod notification;
 mod spaces;
@@ -21,6 +23,7 @@ fn build<R: Runtime>(builder: Builder<R>) -> tauri::Result<App<R>> {
         .manage(menu::Picked::default())
         .manage(Arc::new(Views::default()))
         .manage(web::Watching::default())
+        .register_asynchronous_uri_scheme_protocol(html::frame::SCHEME, html::frame::serve)
         .on_menu_event(menu::on_pick)
         .on_page_load(|page, load| {
             // A reloaded page no longer knows its old views.
@@ -43,10 +46,13 @@ fn build<R: Runtime>(builder: Builder<R>) -> tauri::Result<App<R>> {
             config::commands::config_write,
             config::commands::config_open,
             git::commands::git_branches,
+            html::commands::html_read,
+            html::commands::html_report,
             menu::menu_set,
             notification::notify_in_background,
             spaces::commands::spaces_read,
             spaces::commands::spaces_edit,
+            spaces::commands::spaces_take_focus,
             web::commands::web_watch,
             web::commands::web_show,
             web::commands::web_picture,
@@ -58,7 +64,7 @@ fn build<R: Runtime>(builder: Builder<R>) -> tauri::Result<App<R>> {
 
 pub fn run() {
     let app = build(Builder::default()).expect("modulo failed to start");
-    web::watch_clicks(app.handle());
+    web::watch_presses(app.handle());
     app.run(|_, _| {});
 }
 

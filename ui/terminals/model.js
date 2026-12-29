@@ -4,6 +4,8 @@ import { herdr, homeDir } from '../lib/tauri.js';
 const terminals = new Map();
 let connected = false;
 
+export const isConnected = () => connected;
+
 // Shells title themselves `user@host:folder`, which says the same thing for every terminal.
 const USER_AND_HOST = /^[^\s@]+@[^\s:]+:\s*(?=.)/;
 

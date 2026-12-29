@@ -1,8 +1,9 @@
 pub mod commands;
-mod document;
-mod edit;
-mod layout;
+pub mod document;
+pub mod edit;
+pub mod focus;
+pub mod layout;
 mod placement;
-mod store;
+pub mod store;
 #[cfg(test)]
 mod tests;

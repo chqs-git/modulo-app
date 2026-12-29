@@ -3,7 +3,7 @@ import { isCovered } from '../lib/cover.js';
 import { invoke } from '../lib/tauri.js';
 import { panesOfSpace } from '../spaces/layout.js';
 import { layout } from '../spaces/store.js';
-import { openWebView } from './views.js';
+import { openSentAddress, openWebView } from './views.js';
 
 let sent = '';
 let shown = new Set();
@@ -25,7 +25,9 @@ function placeOf(id, view) {
 
 // Everything that should be on screen, so a native view can never be left behind.
 export async function syncWebPanes() {
-  const panes = webPanes().map(({ id }) => {
+  const panes = webPanes().map((pane) => {
+    openSentAddress(pane);
+    const { id } = pane;
     const view = openWebView(id);
     return { id, url: view?.url ?? '', place: placeOf(id, view) };
   });

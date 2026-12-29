@@ -30,9 +30,7 @@ export function createWebView(id, url) {
   function open() {
     const typed = readAddress(address.value);
     if (!typed) return address.value.trim() && showAlert(`“${address.value}” is not a web address`);
-    const wasOpen = Boolean(view.url);
-    view.moveTo(typed);
-    if (wasOpen) go('address', { url: typed });
+    view.open(typed);
     return focus();
   }
 
@@ -64,6 +62,11 @@ export function createWebView(id, url) {
     go,
     focus,
     focusAddress: () => address.focus(),
+    open(next) {
+      const wasOpen = Boolean(view.url);
+      view.moveTo(next);
+      if (wasOpen) go('address', { url: next });
+    },
     moveTo(next) {
       // Only a message goes: a page can move on behind its picture.
       if (view.failed || !view.url) page.textContent = '';

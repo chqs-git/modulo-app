@@ -2,8 +2,11 @@ import { commands } from '../commands/table.js';
 import { showAlert } from '../lib/alert.js';
 import { isStageCovered, whenCoverChanges } from '../lib/cover.js';
 import { closeDialog } from '../lib/dialog.js';
+import { keyPressed } from '../lib/keyboard.js';
 import { dropNextFocus, redraw } from '../lib/redraw.js';
 import { Channel, invoke } from '../lib/tauri.js';
+import { grantFocus } from '../html/focusGuard.js';
+import { frameAt } from '../html/views.js';
 import { closeMenu } from '../menus/menu.js';
 import { leaveEditing } from '../menus/rename.js';
 import { current, showPane } from '../spaces/selection.js';
@@ -50,6 +53,7 @@ const reactions = {
     view.title = title;
     redraw();
   },
+  typed: keyPressed,
   // The page has the keyboard already, and giving it to the app first would close what the click opened.
   clicked(id, view) {
     closeMenu();
@@ -83,6 +87,7 @@ export function followWebPanes() {
   whenCoverChanges(onCoverChange);
   const events = new Channel();
   events.onmessage = ({ pane: id, type, data }) => {
+    if (type === 'app_pressed') return grantFocus(frameAt(data));
     const view = openWebView(id);
     if (view) reactions[type](id, view, data);
   };

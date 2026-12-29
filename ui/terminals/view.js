@@ -114,6 +114,7 @@ export function createTerminalView(address) {
   resized.observe(screen);
 
   return {
+    address,
     element,
     focus: () => term?.focus(),
     restyle() {
