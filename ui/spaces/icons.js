@@ -10,8 +10,12 @@ const NAMES = [
 
 const fileOf = (name) => `../vendor/lucide/${name}`;
 
-export const terminalIcon = fileOf('terminal');
-
 export const spaceIcons = NAMES.map((name) => ({ name, file: fileOf(name) }));
 
-export const spaceIcon = (space) => (spaceIcons.find(({ name }) => name === space.icon) ?? spaceIcons[0]).file;
+const chosenOr = (name, usual) => fileOf(NAMES.includes(name) ? name : usual);
+
+export const spaceIcon = (space) => chosenOr(space.icon, 'folder');
+
+export const agentIcon = (name) => chosenOr(name, 'bot');
+
+export const terminalIcon = fileOf('terminal');

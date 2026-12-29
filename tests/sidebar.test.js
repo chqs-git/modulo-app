@@ -3,7 +3,7 @@ import { existsSync } from 'node:fs';
 import { test } from 'node:test';
 import { timeSince } from '../ui/lib/time.js';
 import { spaceDetail } from '../ui/spaces/detail.js';
-import { spaceIcon, spaceIcons, terminalIcon } from '../ui/spaces/icons.js';
+import { agentIcon, spaceIcon, spaceIcons, terminalIcon } from '../ui/spaces/icons.js';
 import { mostUrgent } from '../ui/spaces/status.js';
 
 test('the label leaves out what says nothing new', () => {
@@ -32,5 +32,10 @@ test('every space icon has its file', () => {
   const files = [terminalIcon, ...spaceIcons.map(({ file }) => file)];
   const missing = files.filter((file) => !existsSync(new URL(`../ui/icons/${file}.svg`, import.meta.url)));
   assert.deepEqual(missing, []);
-  assert.equal(spaceIcon({ icon: 'made-up' }), spaceIcons[0].file);
+  assert.match(spaceIcon({ icon: 'made-up' }), /folder$/);
+});
+
+test('an agent is a robot until it is given an icon', () => {
+  assert.match(agentIcon(''), /bot$/);
+  assert.match(agentIcon('rocket'), /rocket$/);
 });

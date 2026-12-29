@@ -30,7 +30,7 @@
 /* Laid over the detail, which would otherwise never reach the edge. */
 .item > .icon-button { position: absolute; inset: 0 var(--space-xs) 0 auto; opacity: 0; }
 .item:hover > .icon-button, .item > .icon-button:focus-visible { opacity: 1; }
-.item:has(> .icon-button):is(:hover, :has(> .icon-button:focus-visible)) :is(.detail, .dot) { visibility: hidden; }
+.item:has(> .icon-button):is(:hover, :has(> .icon-button:focus-visible)) :is(.detail, .dot, .ring) { visibility: hidden; }
 
 .entry {
   display: flex;

@@ -11,11 +11,11 @@ const SIDES = ['left', 'right', 'up', 'down'];
 
 const sideGrid = (verb, act) => ({ grid: SIDES.map((side) => ({ label: `${verb} ${side}`, icon: side, act: () => act(side) })) });
 
-function renameItem({ type, options }) {
-  if (type !== 'terminal') return null;
-  const address = options.terminal;
-  return { label: 'Rename', act: () => editText('title', givenName(address), 'Name', (name) => renameTerminal(address, name)) };
+export function renamePane({ options: { terminal } }, key) {
+  editText(key, givenName(terminal), 'Name', (name) => renameTerminal(terminal, name));
 }
+
+const renameItem = (pane) => pane.type === 'terminal' && { label: 'Rename', act: () => renamePane(pane, 'title') };
 
 function moveItem(space, tab, pane) {
   const others = panesOfSpace(space).filter(({ id }) => id !== pane.id);
