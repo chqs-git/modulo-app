@@ -8,10 +8,11 @@ import { closeTabItem, renameTab } from '../menus/tabMenu.js';
 import { openPalette } from '../palette/palette.js';
 import { places } from '../palette/places.js';
 import { focusSidebar } from '../sidebar/keyboard.js';
-import { newSpace, newTab, splitPane } from '../spaces/actions.js';
+import { newSpace, newTab, openWebPage, splitPane } from '../spaces/actions.js';
 import { panesIn } from '../spaces/layout.js';
 import { current, openSpace, openTab, selectPane } from '../spaces/selection.js';
 import { layout } from '../spaces/store.js';
+import { openWebView } from '../web/views.js';
 import { openHelp } from './help.js';
 import { symbols } from './shortcuts.js';
 import { commands } from './table.js';
@@ -25,6 +26,11 @@ const stepTab = ({ space, tab }, by) => step(space?.tabs, tab, by, (next) => ope
 const stepPane = ({ tab, pane }, by) => step(tab && panesIn(tab.layout), pane, by, ({ id }) => selectPane(id));
 
 const split = ({ space, pane }, side) => pane && splitPane(space, pane.id, side);
+
+const goInPage = ({ pane }, to) => {
+  const view = openWebView(pane?.id);
+  if (view?.url) view.go(to);
+};
 
 // Closing several terminals asks first, as it does in the menus.
 const close = ({ act, items }) => (items ? openPalette(items, 'Are you sure?') : act());
@@ -56,6 +62,12 @@ export const actions = {
   'pane.previous': (shown) => stepPane(shown, -1),
   'pane.rename': ({ pane }) => pane?.type === 'terminal' && renamePane(pane, 'title'),
   'pane.close': ({ pane }) => pane && close(closePaneItem(pane)),
+
+  'web.open': (shown) => openWebPage(shown),
+  'web.address': ({ pane }) => openWebView(pane?.id)?.focusAddress(),
+  'web.back': (shown) => goInPage(shown, 'back'),
+  'web.forward': (shown) => goInPage(shown, 'forward'),
+  'web.reload': (shown) => goInPage(shown, 'reload'),
 };
 
 export async function runCommand(id) {

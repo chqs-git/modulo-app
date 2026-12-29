@@ -8,6 +8,7 @@ use tauri::menu::{
 use tauri::{AppHandle, Manager, Runtime, State};
 
 use crate::herdr::Error;
+use crate::web;
 
 #[derive(Default)]
 pub struct Picked {
@@ -20,10 +21,10 @@ pub struct Group {
     commands: Vec<Command>,
 }
 
-#[derive(Deserialize)]
-struct Command {
-    id: String,
-    title: String,
+#[derive(Clone, Deserialize)]
+pub struct Command {
+    pub id: String,
+    pub title: String,
     shortcut: String,
 }
 
@@ -42,8 +43,15 @@ pub async fn menu_set<R: Runtime>(
 }
 
 pub fn on_pick<R: Runtime>(app: &AppHandle<R>, event: MenuEvent) {
+    let command = event.id().as_ref();
+    if !web::popup_takes(command) {
+        pick(app, command);
+    }
+}
+
+pub fn pick<R: Runtime>(app: &AppHandle<R>, command: &str) {
     if let Some(page) = &*app.state::<Picked>().page.lock().unwrap() {
-        let _ = page.send(event.id().as_ref().into());
+        let _ = page.send(command.into());
     }
 }
 

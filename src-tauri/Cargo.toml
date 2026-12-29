@@ -13,5 +13,19 @@ serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 tauri = { version = "2", features = ["custom-protocol"] }
 
+[target.'cfg(target_os = "macos")'.dependencies]
+block2 = "0.6"
+objc2 = "0.6"
+objc2-app-kit = "0.3"
+objc2-foundation = "0.3"
+objc2-web-kit = "0.3"
+# Only for the wry it re-exports: a second version of wry would clash with the one Tauri runs on.
+tauri-runtime-wry = { version = "2", default-features = false }
+
 [dev-dependencies]
 tauri = { version = "2", features = ["test"] }
+
+# WebKit only runs on the main thread, which the usual test harness keeps to itself.
+[[test]]
+name = "web_panes"
+harness = false

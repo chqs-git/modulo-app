@@ -1,6 +1,6 @@
+import { coverMoved, coverStage } from '../lib/cover.js';
 import { $, el } from '../lib/dom.js';
 import { icon } from '../lib/icon.js';
-import { holdRedraw } from '../lib/redraw.js';
 
 let close = () => {};
 
@@ -21,7 +21,7 @@ export function openMenu(event, items) {
   const top = event.clientY || under.bottom;
   const cameFrom = document.activeElement;
   $('#menu').showPopover();
-  watchForClosing(cameFrom, holdRedraw());
+  watchForClosing(cameFrom, coverStage($('#menu')));
   show(items, left, top);
 }
 
@@ -45,7 +45,7 @@ function watchForClosing(cameFrom, release) {
 function row(item, choose) {
   return el('button', {
     type: 'button',
-    className: `choice ${item.danger ? 'danger' : ''}`,
+    className: `choice ${item.tone ?? ''}`,
     textContent: item.label,
     onclick: () => choose(item),
   });
@@ -70,5 +70,6 @@ function show(items, left, top) {
   };
   menu.replaceChildren(...items.filter(Boolean).map((item) => (item.grid ? grid(item, choose) : row(item, choose))));
   position(menu, left, top);
+  coverMoved();
   menu.focus();
 }

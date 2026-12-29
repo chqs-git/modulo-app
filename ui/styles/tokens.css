@@ -21,6 +21,7 @@
   --accent: #a85a20;
   --good: #2b5a38;
   --bad: #a3393a;
+  --info: var(--ansi-blue);
   --row-hover: color-mix(in srgb, var(--sidebar), var(--text) 4%);
   --row-selected: color-mix(in srgb, var(--sidebar), var(--text) 8%);
   --selection: #dcd8cc;
@@ -59,6 +60,7 @@
   --line: 1px;
   --focus-ring: 2px;
   --grip: 9px;
+  --progress-height: 2px;
 
   --sidebar-width: 240px;
   --header-height: 38px;

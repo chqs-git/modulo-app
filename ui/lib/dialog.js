@@ -1,5 +1,5 @@
+import { coverStage } from './cover.js';
 import { $ } from './dom.js';
-import { holdRedraw } from './redraw.js';
 
 let release = null;
 
@@ -12,7 +12,7 @@ export function openDialog(label, ...content) {
     closeDialog();
   };
   dialog.onclick = ({ target }) => { if (target === dialog) closeDialog(); };
-  release = holdRedraw();
+  release = coverStage();
   dialog.showModal();
 }
 

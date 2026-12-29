@@ -11,6 +11,8 @@ import { followBranches } from '../spaces/branches.js';
 import { reload } from '../spaces/store.js';
 import { drawStage } from '../stage/stage.js';
 import { applyTerminalEvent, loseTerminals, replaceTerminals } from '../terminals/model.js';
+import { followWebPanes } from '../web/follow.js';
+import { syncWebPanes } from '../web/sync.js';
 
 const SPACES = 'modulo.spaces';
 const REFRESH_TIMES_MS = 30_000;
@@ -48,9 +50,11 @@ startDrawing(() => {
   drawSidebar();
   drawNeedsYou();
   drawStage();
+  syncWebPanes();
 });
 listenToCommands();
 listenToSidebarKeys();
 followBranches();
+followWebPanes();
 setInterval(redraw, REFRESH_TIMES_MS);
 invoke('herdr_watch', { updates }).catch(showAlert);

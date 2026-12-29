@@ -1,7 +1,7 @@
-use std::env;
+use std::{env, mem};
 
 use serde::Deserialize;
-use serde_json::Value;
+use serde_json::{Map, Value};
 
 use super::document::{Document, Pane, Space, Tab};
 use super::layout::{Node, Side};
@@ -57,6 +57,10 @@ pub enum Edit {
         side: Side,
         pane: NewPane,
     },
+    ReplacePane {
+        pane: String,
+        with: NewPane,
+    },
     MovePane {
         pane: String,
         target: String,
@@ -70,6 +74,10 @@ pub enum Edit {
         before: String,
         after: String,
         share: f64,
+    },
+    SetPaneOptions {
+        pane: String,
+        options: Map<String, Value>,
     },
     ClosePane {
         pane: String,
@@ -161,6 +169,15 @@ impl Edit {
                 let tab = document.tab_holding(target)?;
                 tab.layout.insert_beside(target, *side, pane);
             }
+            Edit::ReplacePane { pane, with } => {
+                document.tab_holding(pane)?;
+                let new = create_pane(document, with)?;
+                change.created = Some(new.id.clone());
+                let place = document.tab_holding(pane)?.layout.pane_mut(pane);
+                change
+                    .closed
+                    .extend(place.map(|old| mem::replace(old, new)));
+            }
             Edit::MovePane { pane, target, side } => {
                 if pane == target {
                     return Ok(change);
@@ -184,6 +201,12 @@ impl Edit {
                 if !tab.layout.resize(before, after, *share) {
                     return Err(Error::new("not_found", "this divider is gone"));
                 }
+            }
+            Edit::SetPaneOptions { pane, options } => {
+                let pane = document.tab_holding(pane)?.layout.pane_mut(pane);
+                let kept = pane.and_then(|pane| pane.options.as_object_mut());
+                let kept = kept.ok_or_else(|| Error::new("refused", "this pane has no options"))?;
+                kept.extend(options.clone());
             }
             Edit::ClosePane { pane } => change.closed.push(document.take_pane(pane)?),
         }

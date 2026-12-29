@@ -42,6 +42,17 @@ export async function placeUnplaced(space, address) {
   if (id) await openInTab({ id }, address);
 }
 
+const webPane = (url) => ({ type: 'web', options: { url } });
+
+export const turnIntoWebPane = (pane) => editAndSelect('replace_pane', { pane, with: webPane('') });
+
+export async function openWebPage({ space, pane }, url = '') {
+  const page = webPane(url);
+  if (pane) return editAndSelect('split_pane', { target: pane.id, side: 'right', pane: page });
+  const id = space?.id ?? await createSpace();
+  return id && editAndSelect('create_tab', { space: id, pane: page });
+}
+
 export async function closeAndFocus(action, fields) {
   await edit(action, fields);
   focusCurrentPane();

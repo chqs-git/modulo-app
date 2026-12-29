@@ -25,6 +25,12 @@ export const commands = [
   { id: 'pane.previous', group: 'Pane', title: 'Previous pane', shortcut: 'Shift+Cmd+ArrowLeft', repeats: true },
   { id: 'pane.rename', group: 'Pane', title: 'Rename pane', shortcut: 'Cmd+R' },
   { id: 'pane.close', group: 'Pane', title: 'Close pane', shortcut: 'Cmd+W' },
+
+  { id: 'web.open', group: 'Web', title: 'Open a web page', shortcut: 'Cmd+O' },
+  { id: 'web.address', group: 'Web', title: 'Edit the address', shortcut: 'Cmd+L' },
+  { id: 'web.back', group: 'Web', title: 'Go back a page', shortcut: 'Ctrl+Cmd+ArrowLeft' },
+  { id: 'web.forward', group: 'Web', title: 'Go forward a page', shortcut: 'Ctrl+Cmd+ArrowRight' },
+  { id: 'web.reload', group: 'Web', title: 'Reload the page', shortcut: 'Ctrl+Cmd+L' },
 ];
 
 export const commandGroups = [...new Set(commands.map(({ group }) => group))]
