@@ -1,0 +1,31 @@
+// Written the way Tauri's menu reads them. Letters and arrows only: macOS moves other keys on some layouts.
+export const commands = [
+  { id: 'palette.open', group: 'View', title: 'Command palette', shortcut: 'Cmd+K' },
+  { id: 'sidebar.focus', group: 'View', title: 'Focus the sidebar', shortcut: 'Cmd+S' },
+  { id: 'attention.go', group: 'View', title: 'Go to the pane that needs you', shortcut: 'Cmd+J' },
+  { id: 'help.open', group: 'View', title: 'Keyboard shortcuts', shortcut: 'Shift+Cmd+K' },
+
+  { id: 'space.new', group: 'Space', title: 'New space', shortcut: 'Cmd+N' },
+  { id: 'space.next', group: 'Space', title: 'Next space', shortcut: 'Alt+Cmd+ArrowDown', repeats: true },
+  { id: 'space.previous', group: 'Space', title: 'Previous space', shortcut: 'Alt+Cmd+ArrowUp', repeats: true },
+  { id: 'space.rename', group: 'Space', title: 'Rename space', shortcut: 'Ctrl+Cmd+R' },
+  { id: 'space.close', group: 'Space', title: 'Close space', shortcut: 'Ctrl+Cmd+W' },
+
+  { id: 'tab.new', group: 'Tab', title: 'New tab', shortcut: 'Shift+Cmd+T' },
+  { id: 'tab.cycle', group: 'Tab', title: 'Cycle through tabs', shortcut: 'Cmd+T', repeats: true },
+  { id: 'tab.next', group: 'Tab', title: 'Next tab', shortcut: 'Alt+Cmd+ArrowRight', repeats: true },
+  { id: 'tab.previous', group: 'Tab', title: 'Previous tab', shortcut: 'Alt+Cmd+ArrowLeft', repeats: true },
+  { id: 'tab.rename', group: 'Tab', title: 'Rename tab', shortcut: 'Shift+Cmd+R' },
+  { id: 'tab.close', group: 'Tab', title: 'Close tab', shortcut: 'Shift+Cmd+W' },
+
+  { id: 'pane.split-right', group: 'Pane', title: 'Split right', shortcut: 'Cmd+D' },
+  { id: 'pane.split-down', group: 'Pane', title: 'Split down', shortcut: 'Shift+Cmd+D' },
+  { id: 'pane.cycle', group: 'Pane', title: 'Cycle through panes', shortcut: 'Cmd+P', repeats: true },
+  { id: 'pane.next', group: 'Pane', title: 'Next pane', shortcut: 'Shift+Cmd+ArrowRight', repeats: true },
+  { id: 'pane.previous', group: 'Pane', title: 'Previous pane', shortcut: 'Shift+Cmd+ArrowLeft', repeats: true },
+  { id: 'pane.rename', group: 'Pane', title: 'Rename pane', shortcut: 'Cmd+R' },
+  { id: 'pane.close', group: 'Pane', title: 'Close pane', shortcut: 'Cmd+W' },
+];
+
+export const commandGroups = [...new Set(commands.map(({ group }) => group))]
+  .map((title) => ({ title, commands: commands.filter(({ group }) => group === title) }));

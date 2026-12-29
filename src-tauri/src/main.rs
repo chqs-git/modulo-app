@@ -1,6 +1,8 @@
 mod browser;
 mod git;
 mod herdr;
+mod menu;
+mod notification;
 mod spaces;
 
 use std::sync::Arc;
@@ -14,7 +16,9 @@ fn build<R: Runtime>(builder: Builder<R>) -> tauri::Result<App<R>> {
     builder
         .manage(Arc::new(herdr::Client::default()))
         .manage(Watching::default())
+        .manage(menu::Picked::default())
         .manage(Arc::new(Views::default()))
+        .on_menu_event(menu::on_pick)
         .on_page_load(|page, load| {
             // A reloaded page no longer knows its old views.
             if load.event() == PageLoadEvent::Started {
@@ -32,6 +36,8 @@ fn build<R: Runtime>(builder: Builder<R>) -> tauri::Result<App<R>> {
             commands::terminal_ack,
             browser::open_in_browser,
             git::commands::git_branches,
+            menu::menu_set,
+            notification::notify_in_background,
             spaces::commands::spaces_read,
             spaces::commands::spaces_edit,
         ])

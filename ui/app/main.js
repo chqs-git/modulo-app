@@ -1,3 +1,6 @@
+import { drawNeedsYou } from '../attention/needsYou.js';
+import { notifyChanges } from '../attention/notify.js';
+import { listenToCommands } from '../commands/listen.js';
 import { clearAlert, showAlert } from '../lib/alert.js';
 import { trackKeyboard } from '../lib/keyboard.js';
 import { redraw, startDrawing } from '../lib/redraw.js';
@@ -13,13 +16,17 @@ const SPACES = 'modulo.spaces';
 const REFRESH_TIMES_MS = 30_000;
 const CHANGES_PLACEMENT = new Set(['created', 'finished', 'removed', 'lost', 'restarted']);
 
+// Panes that were just placed need a first state, or their next change goes unnoticed.
+const reloadPanes = () => reload().then(notifyChanges);
+
 function onEvent(event) {
   if (event.type === 'doc') {
-    if (event.data.name === SPACES) reload();
+    if (event.data.name === SPACES) reloadPanes();
     return;
   }
   applyTerminalEvent(event);
-  if (CHANGES_PLACEMENT.has(event.type)) reload();
+  notifyChanges();
+  if (CHANGES_PLACEMENT.has(event.type)) reloadPanes();
   else redraw();
 }
 
@@ -32,14 +39,17 @@ updates.onmessage = ({ type, data }) => {
   if (type === 'event') return onEvent(data);
   clearAlert();
   replaceTerminals(data);
-  return reload();
+  notifyChanges();
+  return reloadPanes();
 };
 
 trackKeyboard();
 startDrawing(() => {
   drawSidebar();
+  drawNeedsYou();
   drawStage();
 });
+listenToCommands();
 listenToSidebarKeys();
 followBranches();
 setInterval(redraw, REFRESH_TIMES_MS);

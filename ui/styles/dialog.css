@@ -1,0 +1,29 @@
+#dialog {
+  width: var(--dialog-width);
+  max-height: 70vh;
+  margin-top: 12vh;
+  overflow-y: auto;
+  padding: var(--space-xs);
+  border: var(--line) solid var(--divider);
+  border-radius: var(--radius);
+  outline: none;
+  background: var(--stage);
+  color: var(--text);
+}
+#dialog::backdrop { background: transparent; }
+#dialog:has(.palette-list) { overflow: hidden; }
+#dialog dl { margin: 0 0 var(--space-s); }
+
+.palette-input {
+  width: 100%;
+  padding: var(--space-s);
+  border: none;
+  outline: none;
+  background: transparent;
+}
+.palette-list { max-height: 55vh; overflow-y: auto; }
+
+.option { display: flex; gap: var(--space-m); padding: var(--space-xs) var(--space-s); border-radius: var(--radius); }
+.option[aria-selected='true'] { background: var(--row-selected); }
+.option .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.option .detail { flex: none; margin: 0 0 0 auto; color: var(--text-secondary); }

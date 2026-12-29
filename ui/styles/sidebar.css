@@ -70,10 +70,12 @@
 .ring.working { border-right-color: var(--status-idle); }
 .ring.blocked { background: var(--status); }
 
-#alert {
+#alert, #needs-you {
   flex: none;
   padding: var(--space-s) var(--space-m);
   border-top: var(--line) solid var(--divider);
   color: var(--bad);
   overflow-wrap: anywhere;
 }
+#needs-you { width: 100%; color: var(--status-blocked); }
+#needs-you:hover { background: var(--row-hover); }

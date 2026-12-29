@@ -1,0 +1,72 @@
+import { goToWaitingPane } from '../attention/needsYou.js';
+import { closeDialog } from '../lib/dialog.js';
+import { closeMenu } from '../menus/menu.js';
+import { finishEditing } from '../menus/rename.js';
+import { closePaneItem, renamePane } from '../menus/paneMenu.js';
+import { closeSpaceItem, renameSpace } from '../menus/spaceMenu.js';
+import { closeTabItem, renameTab } from '../menus/tabMenu.js';
+import { openPalette } from '../palette/palette.js';
+import { places } from '../palette/places.js';
+import { focusSidebar } from '../sidebar/keyboard.js';
+import { newSpace, newTab, splitPane } from '../spaces/actions.js';
+import { panesIn } from '../spaces/layout.js';
+import { current, openSpace, openTab, selectPane } from '../spaces/selection.js';
+import { layout } from '../spaces/store.js';
+import { openHelp } from './help.js';
+import { symbols } from './shortcuts.js';
+import { commands } from './table.js';
+
+function step(items, item, by, open) {
+  if (item) open(items[(items.indexOf(item) + by + items.length) % items.length]);
+}
+
+const stepSpace = ({ space }, by) => step(layout.spaces, space, by, ({ id }) => openSpace(id));
+const stepTab = ({ space, tab }, by) => step(space?.tabs, tab, by, (next) => openTab(space, next));
+const stepPane = ({ tab, pane }, by) => step(tab && panesIn(tab.layout), pane, by, ({ id }) => selectPane(id));
+
+const split = ({ space, pane }, side) => pane && splitPane(space, pane.id, side);
+
+// Closing several terminals asks first, as it does in the menus.
+const close = ({ act, items }) => (items ? openPalette(items, 'Are you sure?') : act());
+
+export const actions = {
+  'palette.open': () => openPalette([...commandEntries(), ...places()], 'Find a command, space, tab or pane'),
+  'sidebar.focus': focusSidebar,
+  'attention.go': goToWaitingPane,
+  'help.open': openHelp,
+
+  'space.new': newSpace,
+  'space.next': (shown) => stepSpace(shown, 1),
+  'space.previous': (shown) => stepSpace(shown, -1),
+  'space.rename': ({ space }) => space && renameSpace(space),
+  'space.close': ({ space }) => space && close(closeSpaceItem(space)),
+
+  'tab.new': ({ space }) => (space ? newTab(space) : newSpace()),
+  'tab.cycle': (shown) => stepTab(shown, 1),
+  'tab.next': (shown) => stepTab(shown, 1),
+  'tab.previous': (shown) => stepTab(shown, -1),
+  // A lone tab has no strip to edit in, so the title stands in.
+  'tab.rename': ({ space, tab }) => tab && renameTab(tab, space.tabs.length > 1 ? undefined : 'title'),
+  'tab.close': ({ tab }) => tab && close(closeTabItem(tab)),
+
+  'pane.split-right': (shown) => split(shown, 'right'),
+  'pane.split-down': (shown) => split(shown, 'down'),
+  'pane.cycle': (shown) => stepPane(shown, 1),
+  'pane.next': (shown) => stepPane(shown, 1),
+  'pane.previous': (shown) => stepPane(shown, -1),
+  'pane.rename': ({ pane }) => pane?.type === 'terminal' && renamePane(pane, 'title'),
+  'pane.close': ({ pane }) => pane && close(closePaneItem(pane)),
+};
+
+export async function runCommand(id) {
+  await finishEditing();
+  closeMenu();
+  closeDialog();
+  return actions[id](current());
+}
+
+const commandEntries = () => commands.filter(({ id }) => id !== 'palette.open').map(({ id, title, shortcut }) => ({
+  label: title,
+  detail: symbols(shortcut),
+  act: () => runCommand(id),
+}));

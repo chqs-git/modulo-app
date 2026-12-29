@@ -1,6 +1,6 @@
 import { showAlert } from '../lib/alert.js';
 import { startTerminal } from '../terminals/model.js';
-import { selectPane, selectSpace } from './selection.js';
+import { focusCurrentPane, selectPane, selectSpace } from './selection.js';
 import { edit } from './store.js';
 
 const terminalPane = (address) => ({ type: 'terminal', options: { terminal: address } });
@@ -40,6 +40,11 @@ export async function newSpace() {
 export async function placeUnplaced(space, address) {
   const id = space?.id ?? await createSpace();
   if (id) await openInTab({ id }, address);
+}
+
+export async function closeAndFocus(action, fields) {
+  await edit(action, fields);
+  focusCurrentPane();
 }
 
 export async function movePane(pane, target, side) {
