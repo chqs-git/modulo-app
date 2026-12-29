@@ -1,0 +1,37 @@
+* { box-sizing: border-box; }
+
+body {
+  display: flex;
+  height: 100vh;
+  margin: 0;
+  overflow: hidden;
+  background: var(--stage);
+  color: var(--text);
+  font: var(--font-shell);
+  cursor: default;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+button, input { margin: 0; color: inherit; font: inherit; }
+button { padding: 0; border: none; background: none; text-align: left; }
+[hidden] { display: none !important; }
+:focus-visible { outline: var(--focus-ring) solid var(--accent); outline-offset: calc(-1 * var(--focus-ring)); }
+
+.icon-button {
+  flex: none;
+  padding: 0 var(--space-xs);
+  border-radius: var(--radius);
+  color: var(--text-faint);
+}
+.icon-button:hover { background: var(--row-hover); color: var(--text); }
+
+.rename {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  padding: var(--space-xs) var(--space-s);
+  border: none;
+  border-radius: var(--radius);
+  background: var(--stage);
+}

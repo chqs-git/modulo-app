@@ -3,6 +3,20 @@
 <head>
   <meta charset="utf-8">
   <title>modulo</title>
+  <link rel="stylesheet" href="styles/tokens.css">
+  <link rel="stylesheet" href="styles/base.css">
+  <link rel="stylesheet" href="styles/sidebar.css">
+  <link rel="stylesheet" href="styles/stage.css">
+  <link rel="stylesheet" href="styles/menu.css">
+  <script type="module" src="app/main.js"></script>
 </head>
-<body></body>
+<body>
+  <nav id="sidebar" aria-label="Spaces">
+    <div class="window-buttons" data-tauri-drag-region></div>
+    <div id="spaces"></div>
+    <button id="alert" type="button" title="Dismiss" aria-live="assertive" hidden></button>
+  </nav>
+  <main id="stage"></main>
+  <div id="menu" popover="manual" tabindex="-1"></div>
+</body>
 </html>

@@ -107,7 +107,7 @@ pub fn terminal_ack(views: State<Arc<Views>>, view: u32, bytes: u32) -> Result<(
     views.with(view, |attachment| attachment.acknowledge(bytes))
 }
 
-async fn blocking<T: Send + 'static>(
+pub async fn blocking<T: Send + 'static>(
     work: impl FnOnce() -> Result<T, Error> + Send + 'static,
 ) -> Result<T, Error> {
     tauri::async_runtime::spawn_blocking(work)

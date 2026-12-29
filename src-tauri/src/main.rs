@@ -1,4 +1,5 @@
 mod herdr;
+mod spaces;
 
 use std::sync::Arc;
 
@@ -26,6 +27,8 @@ fn build<R: Runtime>(builder: Builder<R>) -> tauri::Result<App<R>> {
             commands::terminal_resize,
             commands::terminal_detach,
             commands::terminal_ack,
+            spaces::commands::spaces_read,
+            spaces::commands::spaces_edit,
         ])
         .build(tauri::generate_context!())
 }
