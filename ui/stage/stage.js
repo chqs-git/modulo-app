@@ -2,13 +2,17 @@ import { $, el, iconButton } from '../lib/dom.js';
 import { openMenu } from '../menus/menu.js';
 import { paneMenu } from '../menus/paneMenu.js';
 import { newSpace, newTab } from '../spaces/actions.js';
+import { paneIds, panesIn, panesOfSpace } from '../spaces/layout.js';
 import { current } from '../spaces/selection.js';
+import { layout } from '../spaces/store.js';
+import { closeViewsExcept } from '../terminals/views.js';
 import { divider } from './divider.js';
 import { paneView } from './pane.js';
 import { paneTitle } from './paneTypes.js';
 import { tabStrip } from './tabs.js';
 
 let shownTab = null;
+let shownBody = { element: null, drawnFrom: null };
 
 function header(space, pane) {
   const title = pane && el('span', { className: 'title', textContent: paneTitle(pane) });
@@ -42,15 +46,37 @@ function content({ space, tab }) {
   return el('div', { className: 'layout' }, nodeView(tab.layout));
 }
 
+// Moving a terminal in the page drops its focus and selection, so an unchanged body stays where it is.
+function body(shown) {
+  const { space, tab } = shown;
+  const hidden = tab && panesIn(tab.layout).map(({ id }) => layout.hidden[id]);
+  const drawnFrom = JSON.stringify([space?.id, tab, hidden]);
+  if (!tab || drawnFrom !== shownBody.drawnFrom) shownBody = { element: content(shown), drawnFrom };
+  return shownBody.element;
+}
+
+function replaceStage(bars, element) {
+  const stage = $('#stage');
+  if (element.parentElement !== stage) {
+    stage.replaceChildren(...bars, element);
+    return;
+  }
+  while (stage.firstChild !== element) stage.firstChild.remove();
+  element.before(...bars);
+}
+
+function labelPanes(tab) {
+  for (const pane of panesIn(tab.layout)) $(`[data-key="pane:${CSS.escape(pane.id)}"]`).ariaLabel = paneTitle(pane);
+}
+
 export function drawStage() {
   const shown = current();
   const { space, tab, pane } = shown;
   const scrolled = $('.tabs')?.scrollLeft ?? 0;
-  $('#stage').replaceChildren(...[
-    header(space, pane),
-    space?.tabs.length > 1 && tabStrip(space, tab),
-    content(shown),
-  ].filter(Boolean));
+  const bars = [header(space, pane), space?.tabs.length > 1 && tabStrip(space, tab)].filter(Boolean);
+  replaceStage(bars, body(shown));
+  if (tab) labelPanes(tab);
+  closeViewsExcept(new Set(paneIds(layout.spaces.flatMap(panesOfSpace))));
   const strip = $('.tabs');
   if (strip) strip.scrollLeft = scrolled;
   if (tab?.id !== shownTab) $('.tab.selected')?.scrollIntoView({ inline: 'nearest' });

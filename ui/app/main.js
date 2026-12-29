@@ -5,7 +5,7 @@ import { Channel, invoke } from '../lib/tauri.js';
 import { drawSidebar } from '../sidebar/sidebar.js';
 import { reload } from '../spaces/store.js';
 import { drawStage } from '../stage/stage.js';
-import { applyTerminalEvent, replaceTerminals } from '../terminals/model.js';
+import { applyTerminalEvent, loseTerminals, replaceTerminals } from '../terminals/model.js';
 
 const SPACES = 'modulo.spaces';
 const CHANGES_PLACEMENT = new Set(['created', 'finished', 'removed', 'lost', 'restarted']);
@@ -22,7 +22,10 @@ function onEvent(event) {
 
 const updates = new Channel();
 updates.onmessage = ({ type, data }) => {
-  if (type === 'disconnected') return showAlert(data);
+  if (type === 'disconnected') {
+    loseTerminals();
+    return showAlert(data);
+  }
   if (type === 'event') return onEvent(data);
   clearAlert();
   replaceTerminals(data);

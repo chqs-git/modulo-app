@@ -2,6 +2,7 @@ import { showAlert } from '../lib/alert.js';
 import { herdr, homeDir } from '../lib/tauri.js';
 
 const terminals = new Map();
+let connected = false;
 
 // Shells title themselves `user@host:folder`, which says the same thing for every terminal.
 const USER_AND_HOST = /^[^\s@]+@[^\s:]+:\s*(?=.)/;
@@ -9,8 +10,13 @@ const USER_AND_HOST = /^[^\s@]+@[^\s:]+:\s*(?=.)/;
 export const terminalAt = (address) => terminals.get(address);
 
 export function replaceTerminals(list) {
+  connected = true;
   terminals.clear();
   for (const terminal of list) terminals.set(terminal.address, terminal);
+}
+
+export function loseTerminals() {
+  connected = false;
 }
 
 export function applyTerminalEvent({ type, terminal: address, data }) {
@@ -39,7 +45,10 @@ export function terminalTitle(address) {
   return givenName(address) || terminal.title.replace(USER_AND_HOST, '') || terminal.name || terminal.foreground?.name || baseName(terminal.argv[0]);
 }
 
-const isLive = (terminal) => terminal?.finished_ms === null;
+export const isLive = (terminal) => terminal?.finished_ms === null;
+
+// Attaching starts a stopped herdr-core, which only the user may ask for.
+export const canAttach = (address) => connected && isLive(terminals.get(address));
 
 // Another machine names a parent without itself: the parent of `vps/t2` is `t1`, not `vps/t1`.
 function parentAddress({ address, parent }) {

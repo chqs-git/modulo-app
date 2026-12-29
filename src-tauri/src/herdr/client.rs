@@ -24,6 +24,15 @@ pub struct AttachRequest {
     pub rows: u16,
     #[serde(default)]
     pub history: u32,
+    #[serde(default)]
+    pub display: Display,
+}
+
+#[derive(Default, Serialize, Deserialize)]
+pub struct Display {
+    pub bg: Option<String>,
+    pub fg: Option<String>,
+    pub cursor: Option<String>,
 }
 
 impl Client {

@@ -18,6 +18,7 @@ fn page_files(folder: &Path) -> Vec<PathBuf> {
     let entries = fs::read_dir(folder).unwrap().map(|entry| entry.unwrap());
     entries
         .flat_map(|entry| match entry.path() {
+            path if path.ends_with("vendor") => vec![],
             path if path.is_dir() => page_files(&path),
             path => vec![path],
         })

@@ -3,7 +3,7 @@ import { openMenu } from '../menus/menu.js';
 import { hiddenMenu, paneMenu } from '../menus/paneMenu.js';
 import { current, selectPane } from '../spaces/selection.js';
 import { layout } from '../spaces/store.js';
-import { paneBody, paneTitle } from './paneTypes.js';
+import { focusPaneBody, paneBody } from './paneTypes.js';
 
 function hiddenCount(pane) {
   const hidden = layout.hidden[pane.id];
@@ -15,11 +15,12 @@ function hiddenCount(pane) {
 }
 
 export function paneView(pane) {
-  const view = el('section', { className: 'pane', tabIndex: 0, ariaLabel: paneTitle(pane) }, paneBody(pane), hiddenCount(pane));
+  const view = el('section', { className: 'pane', tabIndex: 0 }, paneBody(pane), hiddenCount(pane));
   view.dataset.key = `pane:${pane.id}`;
-  view.onfocus = () => {
+  view.addEventListener('focusin', ({ target }) => {
     if (current().pane?.id !== pane.id) selectPane(pane.id);
-  };
+    if (target === view) focusPaneBody(pane);
+  });
   view.oncontextmenu = (event) => {
     view.focus();
     openMenu(event, paneMenu(current().space, pane));

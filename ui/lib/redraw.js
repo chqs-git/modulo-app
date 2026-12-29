@@ -36,10 +36,11 @@ export function redraw(focus = null) {
     scheduled = false;
     missed = holds > 0;
     if (missed) return;
-    const key = focusNext ?? document.activeElement?.dataset.key;
+    const key = focusNext ?? document.activeElement?.closest('[data-key]')?.dataset.key;
     focusNext = null;
     draw();
-    if (key) document.querySelector(`[data-key="${CSS.escape(key)}"]`)?.focus();
+    const target = key && document.querySelector(`[data-key="${CSS.escape(key)}"]`);
+    if (target && !target.contains(document.activeElement)) target.focus();
   });
 }
 

@@ -1,3 +1,4 @@
+mod browser;
 mod herdr;
 mod spaces;
 
@@ -24,9 +25,11 @@ fn build<R: Runtime>(builder: Builder<R>) -> tauri::Result<App<R>> {
             commands::herdr_watch,
             commands::terminal_attach,
             commands::terminal_input,
+            commands::terminal_input_bytes,
             commands::terminal_resize,
             commands::terminal_detach,
             commands::terminal_ack,
+            browser::open_in_browser,
             spaces::commands::spaces_read,
             spaces::commands::spaces_edit,
         ])
