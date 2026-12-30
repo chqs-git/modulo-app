@@ -19,7 +19,7 @@ const { layout } = await import('../ui/spaces/store.js');
 const { selectPane } = await import('../ui/spaces/selection.js');
 const { replaceTerminals } = await import('../ui/terminals/model.js');
 const { paneAgentIcon, paneStatus, paneTitle } = await import('../ui/stage/paneTypes.js');
-const { closeViewsExcept, focusPaneBody, openViewOf, paneBody, restyleViews, updateViews } = await import('../ui/stage/paneViews.js');
+const { closeViewsExcept, dropOnPaneBody, focusPaneBody, openViewOf, paneBody, restyleViews, updateViews } = await import('../ui/stage/paneViews.js');
 
 function newRun(name = 'test') {
   const logged = [];
@@ -468,4 +468,17 @@ test('a log that cannot be read turns the plugin off', () => {
   pluginApi(run).helpers.connect('p1');
   invoked[0].fields.heard.onmessage({ type: 'failed', message: 'no log' });
   assert.deepEqual(run.problems, ['no log']);
+});
+
+test('dropped files go only to a pane that takes them', () => {
+  const dropped = [];
+  testApi.panes.register({ type: 'takes-files', title: () => '', open: () => ({ drop: (paths) => dropped.push(...paths) }) });
+  testApi.panes.register({ type: 'takes-none', title: () => '', open: () => ({}) });
+  paneBody({ id: 'takes-files', type: 'takes-files' });
+  paneBody({ id: 'takes-none', type: 'takes-none' });
+
+  assert.equal(dropOnPaneBody('takes-files', ['/a.png']), true);
+  assert.equal(dropOnPaneBody('takes-none', ['/b.png']), false);
+  assert.equal(dropOnPaneBody('not open', ['/c.png']), false);
+  assert.deepEqual(dropped, ['/a.png']);
 });

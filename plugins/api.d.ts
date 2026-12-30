@@ -146,6 +146,8 @@ export interface PaneView<Options extends object = object> {
   update?(options: Partial<Options>): void;
   /** The pane was given the keyboard. */
   focus?(): void;
+  /** Files were dropped on the pane. Without this, dropping does nothing. */
+  drop?(paths: string[]): void;
   /** The theme changed. Only needed for what CSS does not reach, like a canvas. */
   restyle?(): void;
   /** The pane is gone for good. Not called when the app quits, or when the plugin is reloaded or turned off. */
