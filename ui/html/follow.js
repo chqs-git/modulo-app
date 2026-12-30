@@ -29,7 +29,7 @@ export function followHtmlPanes() {
   addEventListener('message', ({ source, data }) => {
     const found = findHtmlView(source);
     if (!found) return;
-    const [id, view] = found;
+    const { id, view } = found;
     if (Object.hasOwn(reactions, data.type)) reactions[data.type](id, view);
     else view.react(data);
   });

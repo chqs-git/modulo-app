@@ -13,6 +13,8 @@ export function snapshotOf(terminal, before) {
   };
 }
 
+export const snapshotOfStatus = (status) => ({ live: true, state: status?.state, message: status?.message });
+
 export function newsBetween(before, after) {
   if (!before || !after) return null;
   if (before.live && !after.live) {

@@ -1,9 +1,10 @@
 import { el, iconButton } from '../lib/dom.js';
 import { openMenu } from '../menus/menu.js';
 import { hiddenMenu, paneMenu } from '../menus/paneMenu.js';
+import { panesOfSpace } from '../spaces/layout.js';
 import { current, selectPane } from '../spaces/selection.js';
 import { layout } from '../spaces/store.js';
-import { focusPaneBody, paneBody } from './paneTypes.js';
+import { focusPaneBody, paneBody } from './paneViews.js';
 
 function hiddenCount(pane) {
   const hidden = layout.hidden[pane.id];
@@ -23,7 +24,9 @@ export function paneView(pane) {
   });
   view.oncontextmenu = (event) => {
     view.focus();
-    openMenu(event, paneMenu(current().space, pane));
+    const { space } = current();
+    // As it is now: `modulo pane update` can have changed its options since it was drawn.
+    openMenu(event, paneMenu(space, panesOfSpace(space).find(({ id }) => id === pane.id)));
   };
   return view;
 }

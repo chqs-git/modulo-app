@@ -28,6 +28,14 @@ export async function edit(action, fields = {}) {
 // For edits the user did not make, which must not take away an alert they have not read.
 export const editQuietly = (action, fields) => change(action, fields, () => {});
 
+let saving = Promise.resolve();
+
+// One at a time, or older options could be saved last.
+export function savePaneOptions(pane, options) {
+  saving = saving.then(() => editQuietly('set_pane_options', { pane, options }));
+  return saving;
+}
+
 async function change(action, fields, succeeded) {
   try {
     const created = await invoke('spaces_edit', { edit: { action, ...fields } });

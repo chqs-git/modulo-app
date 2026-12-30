@@ -3,7 +3,8 @@ import { notifyChanges } from '../attention/notify.js';
 import { listenToCommands, setMenu } from '../commands/listen.js';
 import { followConfig, restoreConfig } from '../config/follow.js';
 import { followHtmlPanes } from '../html/follow.js';
-import { openHtmlView, reloadHtmlPanes, restyleHtmlPanes, syncHtmlPanes } from '../html/views.js';
+import { htmlPaneType } from '../html/paneType.js';
+import { openHtmlView, reloadHtmlPanes, syncHtmlPanes } from '../html/views.js';
 import { clearAlert, showAlert } from '../lib/alert.js';
 import { trackKeyboard } from '../lib/keyboard.js';
 import { redraw, startDrawing } from '../lib/redraw.js';
@@ -14,10 +15,13 @@ import { drawSidebar } from '../sidebar/sidebar.js';
 import { followBranches } from '../spaces/branches.js';
 import { FOCUS_WISH, followFocusWish } from '../spaces/focusWish.js';
 import { reload } from '../spaces/store.js';
+import { registerPaneType } from '../stage/paneTypes.js';
+import { restyleViews } from '../stage/paneViews.js';
 import { drawStage } from '../stage/stage.js';
 import { applyTerminalEvent, loseTerminals, replaceTerminals } from '../terminals/model.js';
-import { restyleTerminals } from '../terminals/views.js';
+import { terminalPaneType } from '../terminals/paneType.js';
 import { followWebPanes } from '../web/follow.js';
+import { webPaneType } from '../web/paneType.js';
 import { syncWebPanes } from '../web/sync.js';
 
 const SPACES = 'modulo.spaces';
@@ -56,6 +60,7 @@ updates.onmessage = ({ type, data }) => {
   return reloadPanes();
 };
 
+[terminalPaneType, webPaneType, htmlPaneType].forEach(registerPaneType);
 restoreConfig();
 trackKeyboard();
 drawFooter();
@@ -71,8 +76,7 @@ listenToSidebarKeys();
 followBranches();
 followConfig(() => {
   setMenu();
-  restyleTerminals();
-  restyleHtmlPanes();
+  restyleViews();
   redraw();
 });
 followWebPanes();

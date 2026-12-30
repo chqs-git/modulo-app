@@ -22,7 +22,8 @@ function toggle(id) {
 }
 
 function agentItem(pane) {
-  const menu = (event) => openMenu(event, agentMenu(pane));
+  // The name and icon it changes are kept on a terminal.
+  const menu = pane.type === 'terminal' ? (event) => openMenu(event, agentMenu(pane)) : null;
   const { state, since } = paneStatus(pane);
   const name = paneTitle(pane);
   const ring = el('span', { className: `ring ${state}`, title: statusName(state) });
@@ -32,10 +33,10 @@ function agentItem(pane) {
   const button = entry(`agent:${pane.id}`, shown, {
     title: name,
     onclick: () => selectPane(pane.id),
-    ondblclick: () => renameAgent(pane),
+    ondblclick: menu && (() => renameAgent(pane)),
   }, ring);
-  const more = iconButton('⋯', 'Agent menu', menu);
-  more.dataset.key = `menu:${pane.id}`;
+  const more = menu && iconButton('⋯', 'Agent menu', menu);
+  if (more) more.dataset.key = `menu:${pane.id}`;
   return el('li', { className: 'item agent', oncontextmenu: menu }, button, more);
 }
 

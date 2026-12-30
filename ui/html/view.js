@@ -10,7 +10,7 @@ const REFUSED = 'This page asks for a password. What is typed in an HTML pane is
 const SUBMITTED = 'Submitted';
 
 // A frame starts over whenever it moves in the page, so it floats over its pane's `slot` instead.
-export function createHtmlView(id) {
+export function createHtmlView(id, slot) {
   const frame = el('iframe', { title: 'HTML page' });
   // Only the app can call this one.
   frame.focus = () => {
@@ -20,7 +20,7 @@ export function createHtmlView(id) {
   frame.setAttribute('sandbox', 'allow-scripts allow-forms');
   const notice = el('div', { className: 'notice', hidden: true, role: 'status' });
   const element = el('div', { className: 'html-view' }, frame, notice);
-  const slot = el('div', { className: 'html-slot' });
+  slot.classList.add('html-slot');
   let page = null;
   let isReady = false;
   let isUnsaved = false;

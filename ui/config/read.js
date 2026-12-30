@@ -1,21 +1,11 @@
 import { canonical, isShortcut, NATIVE } from '../commands/shortcuts.js';
 import { usualShortcuts } from '../commands/table.js';
+import { check, checkObject } from '../lib/check.js';
 import { toJson } from './jsonc.js';
 import { DEFAULT_THEME, themes } from './themes.js';
 
 const COLOR = /^#[0-9a-f]{6}$/i;
 const SIZE = /^\d+(\.\d+)?px$/;
-
-const isObject = (value) => typeof value === 'object' && value !== null && !Array.isArray(value);
-
-function check(isFine, message) {
-  if (!isFine) throw new Error(message);
-}
-
-function checkObject(value, name) {
-  check(isObject(value), `${name} must be an object`);
-  return value;
-}
 
 // No file means no settings.
 export const parseSettings = (text) => checkObject(text === null ? {} : JSON.parse(toJson(text)), 'the file');

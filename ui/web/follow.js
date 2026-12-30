@@ -10,7 +10,7 @@ import { frameAt } from '../html/views.js';
 import { closeMenu } from '../menus/menu.js';
 import { leaveEditing } from '../menus/rename.js';
 import { current, showPane } from '../spaces/selection.js';
-import { editQuietly } from '../spaces/store.js';
+import { savePaneOptions } from '../spaces/store.js';
 import { isWebAddress } from './address.js';
 import { syncWebPanes } from './sync.js';
 import { openWebView } from './views.js';
@@ -18,14 +18,11 @@ import { openWebView } from './views.js';
 // WebKit's own menu already has the page's commands.
 const IN_MENU = new Set(['pane.split-right', 'pane.split-down', 'pane.close']);
 
-let saving = Promise.resolve();
-
-// One at a time, or an address already left could be saved last.
 function save(id, view) {
   const { url } = view;
   if (url === view.saved) return;
   view.saved = url;
-  saving = saving.then(() => editQuietly('set_pane_options', { pane: id, options: { url } }));
+  savePaneOptions(id, { url });
 }
 
 const reactions = {

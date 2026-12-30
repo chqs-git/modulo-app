@@ -1,40 +1,20 @@
-import { el } from '../lib/dom.js';
-import { htmlTitle, htmlView } from '../html/views.js';
+import { attempt } from '../lib/attempt.js';
 import { agentIcon } from '../spaces/icons.js';
-import { givenIcon, terminalStatus, terminalTitle } from '../terminals/model.js';
-import { terminalView } from '../terminals/views.js';
-import { webTitle, webView } from '../web/views.js';
 
-const types = new Map([
-  ['terminal', {
-    agentIcon: ({ options }) => agentIcon(givenIcon(options.terminal)),
-    status: ({ options }) => terminalStatus(options.terminal),
-    title: ({ options }) => terminalTitle(options.terminal),
-    body: (pane) => terminalView(pane).element,
-    focus: (pane) => terminalView(pane).focus(),
-  }],
-  ['web', {
-    title: webTitle,
-    body: (pane) => webView(pane).element,
-    focus: (pane) => webView(pane).focus(),
-  }],
-  ['html', {
-    title: htmlTitle,
-    body: (pane) => htmlView(pane).slot,
-    focus: (pane) => htmlView(pane).focus(),
-  }],
-]);
+const types = new Map();
 
-const unknown = {
-  agentIcon: () => 'unknown',
-  title: ({ type }) => type,
-  body: ({ type }) => el('div', { className: 'placeholder', textContent: `Nothing here can show a “${type}” pane yet` }),
-};
+const unknown = { title: ({ type }) => type };
 
-const typeOf = (pane) => types.get(pane.type) ?? unknown;
+export const paneTypeOf = (pane) => types.get(pane.type);
 
-export const paneTitle = (pane) => typeOf(pane).title(pane);
-export const paneAgentIcon = (pane) => typeOf(pane).agentIcon(pane);
-export const paneStatus = (pane) => typeOf(pane).status?.(pane) ?? null;
-export const paneBody = (pane) => typeOf(pane).body(pane);
-export const focusPaneBody = (pane) => typeOf(pane).focus?.(pane);
+export function registerPaneType(definition) {
+  const { type } = definition;
+  if (types.has(type)) throw new Error(`there is already a pane type “${type}”`);
+  types.set(type, definition);
+}
+
+const typeOrUnknown = (pane) => paneTypeOf(pane) ?? unknown;
+
+export const paneTitle = (pane) => attempt(pane.type, () => typeOrUnknown(pane).title(pane), () => pane.type);
+export const paneAgentIcon = (pane) => agentIcon(attempt(pane.type, () => typeOrUnknown(pane).icon?.(pane)));
+export const paneStatus = (pane) => attempt(pane.type, () => typeOrUnknown(pane).status?.(pane)) ?? null;

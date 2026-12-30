@@ -8,7 +8,7 @@ let setting = Promise.resolve();
 
 // A key handled here never reaches the native menu, which runs the ones pressed outside this page.
 function onKey(event) {
-  const command = commands.find(({ shortcut }) => matches(event, shortcut));
+  const command = commands.find(({ shortcut }) => shortcut && matches(event, shortcut));
   if (!command || selectsText(event)) return;
   event.preventDefault();
   event.stopPropagation();
