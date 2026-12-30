@@ -54,6 +54,9 @@ pub fn pane_of_caller(context: &Context) -> Result<Option<String>, Error> {
     if let Some(pane) = panes.find(|pane| pane.terminal() == Some(caller)) {
         return Ok(Some(pane.id.clone()));
     }
+    if let Some(pane) = layout.placement.helpers.get(caller) {
+        return Ok(Some(pane.clone()));
+    }
     let mut hidden = layout.placement.hidden.into_iter();
     let owner = hidden.find(|(_, terminals)| terminals.contains(caller));
     Ok(owner.map(|(pane, _)| pane))

@@ -294,3 +294,27 @@ fn waiting_ends_with_the_core_and_does_not_start_it_again() {
     assert_ne!(ended.map_err(|error| error.kind), Err("timeout".into()));
     assert!(!session.root.join("run/herdr-core/test.sock").exists());
 }
+
+#[test]
+fn a_helper_opens_panes_beside_its_own() {
+    let session = Session::new();
+    let outside = context(&session, None);
+    pane(&outside, &["open", "--run", "cat"]).unwrap();
+    let chat = json!({ "action": "create_space" });
+    let space = store::edit(&outside.client, &serde_json::from_value(chat).unwrap()).unwrap();
+    let tab = json!({
+        "action": "create_tab", "space": space.created, "pane": { "type": "chat", "options": {} }
+    });
+    let tab = serde_json::from_value(tab).unwrap();
+    let owner = store::edit(&outside.client, &tab).unwrap().created.unwrap();
+    let labels = json!({ "line": "cat", "labels": { "modulo.helper": owner } });
+    let helper = outside.client.call("terminal.run", labels).unwrap()["address"].take();
+    let inside = context(&session, helper.as_str());
+    let path = write(&session, "form.html", FORM);
+
+    let form = pane(&inside, &["open", "--html", &path]).unwrap();
+
+    let layout = drawn(&outside.client)[1]["tabs"][0]["layout"].take();
+    assert_eq!(layout["children"][0]["node"]["id"], owner);
+    assert_eq!(layout["children"][1]["node"]["id"], form);
+}

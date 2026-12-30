@@ -50,6 +50,7 @@ function start({ name, stamp, manifest: text }, before) {
   const load = () => {
     const manifest = readManifest(name, text);
     version = manifest.version;
+    state.run.helper = manifest.helper;
     return loadFiles(manifest, state.run);
   };
   startPlugin(state.run, load, before?.run).then(() => {

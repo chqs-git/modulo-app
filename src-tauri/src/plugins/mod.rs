@@ -1,4 +1,4 @@
 pub mod assets;
 pub mod commands;
-mod folders;
+pub mod folders;
 mod log;

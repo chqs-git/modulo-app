@@ -2,6 +2,7 @@ mod browser;
 pub mod cli;
 mod config;
 mod git;
+mod helpers;
 mod herdr;
 pub mod html;
 mod menu;
@@ -26,12 +27,14 @@ fn build<R: Runtime>(builder: Builder<R>) -> tauri::Result<App<R>> {
         .manage(menu::Picked::default())
         .manage(Arc::new(Views::default()))
         .manage(web::Watching::default())
+        .manage(helpers::commands::Followers::default())
         .register_asynchronous_uri_scheme_protocol(html::frame::SCHEME, html::frame::serve)
         .on_menu_event(menu::on_pick)
         .on_page_load(|page, load| {
             // A reloaded page no longer knows its old views.
             if load.event() == PageLoadEvent::Started {
                 page.state::<Arc<Views>>().clear();
+                page.state::<helpers::commands::Followers>().clear();
             }
         })
         .invoke_handler(tauri::generate_handler![
@@ -49,6 +52,11 @@ fn build<R: Runtime>(builder: Builder<R>) -> tauri::Result<App<R>> {
             config::commands::config_write,
             config::commands::config_open,
             git::commands::git_branches,
+            helpers::commands::helper_connect,
+            helpers::commands::helper_disconnect,
+            helpers::commands::helper_start,
+            helpers::commands::helper_send,
+            helpers::commands::helper_stop,
             html::commands::html_read,
             html::commands::html_report,
             menu::menu_set,

@@ -1,3 +1,4 @@
+use std::collections::HashMap;
 use std::thread;
 
 use serde_json::{json, Value};
@@ -6,6 +7,7 @@ use super::document::Document;
 use super::edit::{Change, Edit};
 use super::placement::{Placement, Terminal};
 use super::store;
+use crate::helpers;
 use crate::herdr::testing::Session;
 use crate::herdr::{Client, Error};
 
@@ -341,11 +343,17 @@ fn terminals_without_a_pane_are_hidden_or_unplaced() {
         document,
         first,
         second,
+        third,
         ..
     } = sample();
     let terminal = |address: &str, parent: Option<&str>| Terminal {
         address: address.into(),
         parent: parent.map(Into::into),
+        labels: HashMap::new(),
+    };
+    let helper = |address: &str, pane: &str| Terminal {
+        labels: HashMap::from([(helpers::LABEL.into(), pane.into())]),
+        ..terminal(address, None)
     };
     let live = [
         terminal("t1", None),
@@ -356,13 +364,20 @@ fn terminals_without_a_pane_are_hidden_or_unplaced() {
         terminal("t7", None),
         terminal("t8", Some("t70")),
         terminal("vps/t9", Some("t1")),
+        helper("t10", &third),
+        terminal("t11", Some("t10")),
+        helper("t12", "gone"),
+        helper("vps/t13", &third),
     ];
 
-    let Placement { hidden, unplaced } = Placement::of(&document, &live);
+    let Placement {
+        hidden, unplaced, ..
+    } = Placement::of(&document, &live);
 
     assert_eq!(hidden[&first], ["t4", "t5"]);
     assert_eq!(hidden[&second], ["t6"]);
-    assert_eq!(unplaced, ["t7", "t8", "vps/t9"]);
+    assert_eq!(hidden[&third], ["t11"]);
+    assert_eq!(unplaced, ["t7", "t8", "vps/t9", "t12", "vps/t13"]);
 }
 
 fn names(client: &Client) -> Vec<String> {
