@@ -34,16 +34,27 @@ function tellChanges() {
 
 const failureOf = (name, problem) => `The plugin “${name}” was turned off: ${problem}`;
 
+// Only an updated plugin has an old version, and only until the new one has started once.
+async function goBack(name, stamp, problem) {
+  try {
+    const wentBack = await invoke('plugins_go_back', { plugin: name, stamp });
+    if (wentBack) showAlert(`The update of the plugin “${name}” did not load, so its old version is back: ${problem}`);
+  } catch ({ message }) {
+    tellOnce(message);
+  }
+}
+
 function start({ name, stamp, manifest: text }, before) {
   const log = (entry) => invoke('plugins_log', { plugin: name, text: `${new Date().toISOString()} ${entry}` })
     .catch(({ message }) => tellOnce(message));
-  const state = { stamp, problem: '' };
+  const state = { stamp, problem: '', hasStarted: false };
   state.run = createRun(name, {
     log,
     whenFailed(problem) {
       state.problem = problem;
       showAlert(failureOf(name, problem));
       tellChanges();
+      if (!state.hasStarted) goBack(name, stamp, problem);
     },
   });
   started.set(name, state);
@@ -56,7 +67,9 @@ function start({ name, stamp, manifest: text }, before) {
   };
   startPlugin(state.run, load, before?.run).then(() => {
     if (state.run.isOver()) return;
+    state.hasStarted = true;
     log(`started ${version}`);
+    invoke('plugins_confirm', { plugin: name, stamp }).catch(({ message }) => tellOnce(message));
     if (before?.problem) dropAlert(failureOf(name, before.problem));
   });
 }

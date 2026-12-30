@@ -408,6 +408,24 @@ Do all of these before you say that it works.
 When a plugin throws, the app turns it off, shows the error in its panes, and tries again at the next change
 of its files. The rest of the app goes on.
 
+## Publish
+
+`modulo plugin install <owner/repo>` installs the latest GitHub release of a public repo, and `modulo plugin update`
+gets the next one. A release needs two files:
+
+- `plugin.tar.gz`: the plugin's files, with `plugin.json` at the top and not in a folder. A helper must be built and
+  executable, for both Apple silicon and Intel. The `version` in `plugin.json` can only have plain ASCII characters.
+- `plugin.tar.gz.sha256`: its checksum. A download that does not match is refused.
+
+```sh
+COPYFILE_DISABLE=1 tar -czf plugin.tar.gz plugin.json main.js main.css bin
+shasum -a 256 plugin.tar.gz > plugin.tar.gz.sha256
+gh release create v0.1.0 plugin.tar.gz plugin.tar.gz.sha256
+```
+
+An update counts as working once `activate` has returned. When it throws before that, the old version comes back. An
+update replaces the whole folder, so a helper must keep its data somewhere else.
+
 ## Common mistakes
 
 - **A form without `event.preventDefault()`** in `onsubmit`. It loads another page over the whole app.
