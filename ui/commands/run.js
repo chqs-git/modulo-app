@@ -75,6 +75,13 @@ export const actions = {
   'web.reload': (shown) => goInPage(shown, 'reload'),
 };
 
+// Found in the palette only: the menu and the settings file know the app's own commands.
+export function addCommand({ id, title, keywords, run }) {
+  if (Object.hasOwn(actions, id)) throw new Error(`there is already a command “${id}”`);
+  actions[id] = () => run();
+  commands.push({ id, title, keywords });
+}
+
 export async function runCommand(id) {
   await finishEditing();
   closeMenu();
@@ -84,7 +91,7 @@ export async function runCommand(id) {
 
 const commandEntries = () => commands.filter(({ id }) => id !== 'palette.open').map(({ id, title, shortcut, keywords }) => ({
   label: title,
-  detail: symbols(shortcut),
+  detail: shortcut && symbols(shortcut),
   keywords,
   act: () => runCommand(id),
 }));

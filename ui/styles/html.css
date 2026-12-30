@@ -1,5 +1,5 @@
 /* The page covers this box, so the margin is what keeps the dividers within reach. */
-.html-slot { position: absolute; inset: var(--space-xs); }
+.html-slot { inset: var(--space-xs); }
 
 .html-view { position: fixed; }
 /* Still laid out, so the page can be read. */

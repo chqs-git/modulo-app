@@ -1,4 +1,4 @@
-.terminal-view { position: absolute; inset: var(--space-s); isolation: isolate; }
+.terminal-view { inset: var(--space-s); isolation: isolate; }
 .terminal-view .screen { height: 100%; font: var(--font-code); }
 
 .terminal-view .notice {

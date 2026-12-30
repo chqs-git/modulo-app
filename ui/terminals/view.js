@@ -34,14 +34,15 @@ function openXterm(element, linkTarget) {
 }
 
 // Lives as long as its pane, on screen or not, which is what keeps the scrollback.
-export function createTerminalView(address) {
+export function createTerminalView(address, element) {
   const screen = el('div', { className: 'screen' });
   const message = el('span');
   const button = el('button', { type: 'button', textContent: 'Reattach', onclick: attach });
   const notice = el('div', { className: 'notice', hidden: true }, message, button);
   notice.role = 'status';
   const linkTarget = el('div', { className: 'link-target', hidden: true });
-  const element = el('div', { className: 'terminal-view' }, screen, linkTarget, notice);
+  element.classList.add('terminal-view');
+  element.append(screen, linkTarget, notice);
   const fit = new FitAddon();
   let term = null;
   let stream = null;
@@ -114,8 +115,6 @@ export function createTerminalView(address) {
   resized.observe(screen);
 
   return {
-    address,
-    element,
     focus: () => term?.focus(),
     restyle() {
       isStale = true;

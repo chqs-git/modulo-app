@@ -2,19 +2,24 @@ import { showAlert } from '../lib/alert.js';
 import { invoke } from '../lib/tauri.js';
 import { panesOfSpace, spaceName } from '../spaces/layout.js';
 import { layout } from '../spaces/store.js';
-import { paneTitle } from '../stage/paneTypes.js';
+import { paneStatus, paneTitle, paneTypeOf } from '../stage/paneTypes.js';
 import { terminalAt } from '../terminals/model.js';
-import { newsBetween, snapshotOf } from './change.js';
+import { newsBetween, snapshotOf, snapshotOfStatus } from './change.js';
 
 let known = new Map();
+
+function snapshotOfPane(pane, before) {
+  if (pane.type !== 'terminal') return paneTypeOf(pane) && snapshotOfStatus(paneStatus(pane));
+  const terminal = terminalAt(pane.options.terminal);
+  return terminal && snapshotOf(terminal, before);
+}
 
 export function notifyChanges() {
   const seen = new Map();
   for (const space of layout.spaces) {
     for (const pane of panesOfSpace(space)) {
-      const terminal = terminalAt(pane.options?.terminal);
       const before = known.get(pane.id);
-      const now = terminal && snapshotOf(terminal, before);
+      const now = snapshotOfPane(pane, before);
       const news = newsBetween(before, now);
       seen.set(pane.id, now);
       if (news) {

@@ -6,7 +6,7 @@ import { createStandIn } from './picture.js';
 import { syncWebPanes } from './sync.js';
 
 // The page itself is a native view, which `syncWebPanes` keeps over the `page` element.
-export function createWebView(id, url) {
+export function createWebView(id, url, element) {
   const address = el('input', {
     className: 'address', value: url, spellcheck: false, placeholder: 'Search or type an address', ariaLabel: 'Address',
   });
@@ -44,7 +44,8 @@ export function createWebView(id, url) {
     }
   };
 
-  const element = el('div', { className: 'web-view' },
+  element.classList.add('web-view');
+  element.append(
     el('div', { className: 'web-bar' },
       button('‹', 'Back', 'back'), button('›', 'Forward', 'forward'), button('↻', 'Reload', 'reload'), address, bar),
     page);
@@ -52,7 +53,6 @@ export function createWebView(id, url) {
   resized.observe(page);
 
   const view = {
-    element,
     page,
     standIn: createStandIn(id, page),
     url,
