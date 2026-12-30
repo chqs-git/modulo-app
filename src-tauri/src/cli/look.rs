@@ -52,6 +52,11 @@ pub fn list(context: &Context, arguments: &mut Arguments) -> Result<String, Erro
             }
         }
     }
+    for tool in &layout.tools {
+        rows.push(json!({
+            "id": tool.pane.id, "type": tool.pane.kind, "terminal": null, "space": tool.space,
+        }));
+    }
     for (owner, terminals) in &layout.placement.hidden {
         for terminal in terminals {
             rows.push(json!({ "id": terminal, "type": TERMINAL, "hidden_in": owner }));

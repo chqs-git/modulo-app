@@ -1,12 +1,13 @@
 /**
- * The modulo plugin API, version 0. It may change until version 1.
+ * The modulo plugin API, version 1. It is frozen: see “Versions” in `GUIDE.md`.
  *
  * A plugin runs in the app's own page, so its CSS can use every token in `ui/styles/tokens.css`,
  * such as `var(--accent)` or `font: var(--font-code)`. They follow the theme.
  *
  * It is a folder, or a link to one, at `~/.modulo/plugins/<name>`:
  * `ln -s ~/work/chat ~/.modulo/plugins/chat`. When one of its files changes, the plugin is reloaded and
- * its panes are opened again. Files in `node_modules`, `target` and folders that start with a dot are not watched.
+ * its panes are opened again. Files in `node_modules`, `target`,
+ * `__pycache__` and folders that start with a dot are not watched.
  *
  * An error it does not catch turns the plugin off until its files change. Errors and starts are
  * written to `~/.modulo/logs/<name>.log`.
@@ -18,8 +19,8 @@ export interface Manifest {
   /** Lowercase letters, digits and dashes. The folder has the same name. */
   name: string;
   version: string;
-  /** The version of this API that the plugin needs. */
-  api: 0;
+  /** The version of this API that the plugin needs. `0`, from before the freeze, still works. */
+  api: 1;
   /** A JavaScript module that exports `activate`. */
   script: string;
   css?: string;
@@ -35,7 +36,7 @@ export type Activate = (modulo: Modulo) => void | Deactivate | Promise<void | De
 export type Deactivate = () => void;
 
 export interface Modulo {
-  readonly version: 0;
+  readonly version: 1;
   panes: {
     /** Throws when the type is taken. The app has `terminal`, `web` and `html`. */
     register<Options extends object>(type: PaneType<Options>): void;
@@ -46,6 +47,15 @@ export interface Modulo {
     update(id: string, options: object): Promise<void>;
     focus(id: string): void;
     close(id: string): Promise<void>;
+  };
+  tools: {
+    /** Adds an icon at the top right that opens and closes a panel beside the panes, and a command that does the
+     * same. Throws when the type is taken. */
+    register<Options extends object>(tool: Tool<Options>): void;
+  };
+  dialogs: {
+    /** Shows a dialog over the whole window, in place of one that is open. */
+    open(dialog: NewDialog): Dialog;
   };
   commands: {
     /** Adds a command to the palette. Throws when the id is taken. */
@@ -94,7 +104,7 @@ export interface HelperStart {
 }
 
 export interface HelperListeners<Message = unknown> {
-  /** Continue after this `position`. Everything is replayed when left out. */
+  /** Continue after this `position`, one that `onMessage` gave. Everything is replayed when left out. */
   after?: number;
   /** Lines that are not JSON go to the plugin's log instead. */
   onMessage?(message: Message, position: number): void;
@@ -149,6 +159,41 @@ export interface PaneType<Options extends object = object> {
   open(pane: OpenPane<Options>): PaneView<Options> | void;
 }
 
+/** Something to have at hand beside the panes, like a git or database client. One is shown at a time. */
+export interface Tool<Options extends object = object> {
+  type: string;
+  title: string;
+  /** A name from `ui/spaces/icons.js`. A puzzle piece when left out. */
+  icon?: string;
+  /** `space`, when left out: every space has its own. `global`: there is one, which stays when the space changes. */
+  scope?: 'space' | 'global';
+  /** Whether closing the panel only hides it. When left out, closing ends the tool with its helper and options,
+   * and the next click starts a new one. */
+  keep?: boolean;
+  /** What a new one starts with. Nothing when left out. */
+  options?(start: ToolStart): Partial<Options>;
+  /** As in `PaneType`. Its `id` also works with `helpers`, `panes.update` and `panes.close`. */
+  open(pane: OpenPane<Options>): PaneView<Options> | void;
+}
+
+export interface ToolStart {
+  /** The folder of the current space. `null` when there is none, or when it is on another machine. */
+  folder: string | null;
+}
+
+export interface NewDialog {
+  /** Shown at the top. */
+  title: string;
+  element: HTMLElement;
+  /** It was closed, by the user, by `close`, or because another dialog opened. */
+  onClose?(): void;
+}
+
+export interface Dialog {
+  /** Does nothing when it is closed already. */
+  close(): void;
+}
+
 export interface SplitChoice<Options extends object = object> {
   label: string;
   /** A name from `ui/spaces/icons.js`. A puzzle piece when left out. */
@@ -158,7 +203,7 @@ export interface SplitChoice<Options extends object = object> {
 }
 
 export interface OpenPane<Options extends object = object> extends Pane<Options> {
-  /** Empty, and fills the pane. It is kept while the pane is out of sight. */
+  /** Empty, and fills the pane. It is kept while its tab is out of sight, and `isConnected` is false then. */
   readonly element: HTMLElement;
   /** Keeps these options for the next start. Those left out stay as they are. */
   save(options: Partial<Options>): Promise<void>;
@@ -167,7 +212,7 @@ export interface OpenPane<Options extends object = object> extends Pane<Options>
 export interface PaneView<Options extends object = object> {
   /** The options were changed from outside, with `modulo pane update` or `panes.update`. Not called for `save`. */
   update?(options: Partial<Options>): void;
-  /** The pane was given the keyboard. */
+  /** The pane was given the keyboard, also by a click on a part that does not take it, like a button. */
   focus?(): void;
   /** Files were dropped on the pane. Without this, dropping does nothing. */
   drop?(paths: string[]): void;
@@ -191,5 +236,5 @@ export interface Command {
   title: string;
   /** More words to find it by. */
   keywords?: string;
-  run(): void;
+  run(): void | Promise<unknown>;
 }

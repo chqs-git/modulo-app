@@ -51,6 +51,8 @@ impl Placement {
                 owner = panes.get(parent.as_str());
                 ancestor = parents.get(parent.as_str());
             }
+            // The panel of a tool has no list of hidden terminals.
+            let owner = owner.filter(|&&pane| !document.is_tool(pane));
             match owner {
                 Some(pane) => placement.hidden.entry(pane.to_string()).or_default(),
                 None => &mut placement.unplaced,

@@ -20,9 +20,11 @@ import { reload } from '../spaces/store.js';
 import { registerPaneType } from '../stage/paneTypes.js';
 import { followDrops } from '../stage/drops.js';
 import { restyleViews } from '../stage/paneViews.js';
+import { drawHeader } from '../stage/header.js';
 import { drawStage } from '../stage/stage.js';
 import { applyTerminalEvent, loseTerminals, replaceTerminals } from '../terminals/model.js';
 import { terminalPaneType } from '../terminals/paneType.js';
+import { drawTool, prepareToolPanel } from '../tools/panel.js';
 import { followWebPanes } from '../web/follow.js';
 import { webPaneType } from '../web/paneType.js';
 import { syncWebPanes } from '../web/sync.js';
@@ -66,11 +68,14 @@ updates.onmessage = ({ type, data }) => {
 [terminalPaneType, webPaneType, htmlPaneType].forEach(registerPaneType);
 restoreConfig();
 trackKeyboard();
+prepareToolPanel();
 startDrawing(() => {
   drawSidebar();
   drawNeedsYou();
   drawFooter();
+  drawHeader();
   drawStage();
+  drawTool();
   syncHtmlPanes();
   syncWebPanes();
 });

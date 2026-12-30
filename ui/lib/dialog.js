@@ -2,8 +2,10 @@ import { coverStage } from './cover.js';
 import { $ } from './dom.js';
 
 let release = null;
+let tellClosed = () => {};
 
 export function openDialog(label, ...content) {
+  closeDialog();
   const dialog = $('#dialog');
   dialog.ariaLabel = label;
   dialog.replaceChildren(...content);
@@ -21,4 +23,12 @@ export function closeDialog() {
   $('#dialog').close();
   release();
   release = null;
+  const tell = tellClosed;
+  tellClosed = () => {};
+  tell();
+}
+
+// Only for the dialog that is open now.
+export function whenDialogCloses(callback) {
+  tellClosed = callback;
 }

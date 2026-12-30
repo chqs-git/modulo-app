@@ -481,3 +481,41 @@ fn a_document_from_a_newer_modulo_is_left_alone() {
     let kept = client.call("doc.get", json!({ "name": store::NAME }));
     assert_eq!(kept.unwrap()["value"], newer);
 }
+
+#[test]
+fn a_tool_is_opened_once_per_space_and_goes_with_it() {
+    let mut document = Document::default();
+    let [work, home] = ["work", "home"].map(|name| add_space(&mut document, name));
+    let open = |document: &mut Document, space: Option<&str>| {
+        let pane = json!({ "type": "tool:git", "options": { "folder": "/a" } });
+        created(
+            document,
+            json!({ "action": "open_tool", "space": space, "pane": pane }),
+        )
+    };
+    let git = open(&mut document, Some(&work));
+    assert_eq!(open(&mut document, Some(&work)), git);
+    let [other, global] = [Some(&*home), None].map(|space| open(&mut document, space));
+    assert_eq!(document.panes().count(), 3);
+
+    let save = json!({ "action": "set_pane_options", "pane": git, "options": { "chosen": 1 } });
+    apply(&mut document, save);
+    let kept = document.panes().find(|pane| pane.id == git).unwrap();
+    assert_eq!(kept.options, json!({ "folder": "/a", "chosen": 1 }));
+
+    let close = json!({ "action": "close_space", "space": work, "panes": [] });
+    assert_eq!(apply(&mut document, close).closed[0].id, git);
+    apply(
+        &mut document,
+        json!({ "action": "close_pane", "pane": other }),
+    );
+    let left: Vec<_> = document.panes().map(|pane| pane.id.clone()).collect();
+    assert_eq!(left, [global]);
+
+    let gone = json!({ "type": "tool:git", "options": {} });
+    let open = json!({ "action": "open_tool", "space": work, "pane": gone });
+    assert_eq!(
+        try_apply(&mut document, open).unwrap_err().kind,
+        "not_found"
+    );
+}

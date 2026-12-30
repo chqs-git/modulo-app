@@ -1,7 +1,7 @@
 {
   "name": "template",
   "version": "0.1.0",
-  "api": 0,
+  "api": 1,
   "script": "main.js",
   "css": "main.css"
 }

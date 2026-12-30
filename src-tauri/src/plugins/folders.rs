@@ -9,7 +9,7 @@ use tauri::{AppHandle, Manager, Runtime};
 
 const TEMPLATE: &str = "template";
 // Dependencies and builds, too large to look through every second.
-const UNWATCHED: [&str; 2] = ["node_modules", "target"];
+const UNWATCHED: [&str; 3] = ["node_modules", "target", "__pycache__"];
 
 pub struct Folders {
     pub installed: PathBuf,
@@ -188,6 +188,7 @@ mod tests {
         let first = stamp();
         write(work.join("node_modules/x.js"), "");
         write(work.join(".git/index"), "");
+        write(work.join("helper/__pycache__/git.pyc"), "");
         assert_eq!(stamp(), first);
         write(work.join("src/main.js"), "three");
         let second = stamp();

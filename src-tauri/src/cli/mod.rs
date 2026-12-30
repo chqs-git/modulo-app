@@ -6,6 +6,8 @@ mod place;
 mod target;
 #[cfg(test)]
 mod tests;
+#[cfg(test)]
+mod tool_tests;
 mod wait;
 
 use std::env;

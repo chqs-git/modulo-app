@@ -21,9 +21,8 @@ impl Target {
 }
 
 pub fn find(context: &Context, id: &str) -> Result<Target, Error> {
-    let spaces = store::read(&context.client)?.spaces;
-    let tabs = spaces.iter().flat_map(|space| &space.tabs);
-    let panes: Vec<&Pane> = tabs.flat_map(|tab| tab.layout.panes()).collect();
+    let layout = store::read(&context.client)?;
+    let panes: Vec<&Pane> = layout.panes().collect();
     if let Some(&pane) = panes.iter().find(|pane| pane.id == id) {
         return Ok(Target::Pane(pane.clone()));
     }
@@ -44,14 +43,20 @@ pub fn find(context: &Context, id: &str) -> Result<Target, Error> {
     })
 }
 
+pub fn refuse_tool(context: &Context, pane: &Pane) -> Result<(), Error> {
+    if store::read(&context.client)?.tool(&pane.id).is_none() {
+        return Ok(());
+    }
+    let message = format!("{} is a tool, which is opened with its icon", pane.id);
+    Err(Error::new("refused", message))
+}
+
 pub fn pane_of_caller(context: &Context) -> Result<Option<String>, Error> {
     let Some(caller) = &context.caller else {
         return Ok(None);
     };
     let layout = store::read(&context.client)?;
-    let tabs = layout.spaces.iter().flat_map(|space| &space.tabs);
-    let mut panes = tabs.flat_map(|tab| tab.layout.panes());
-    if let Some(pane) = panes.find(|pane| pane.terminal() == Some(caller)) {
+    if let Some(pane) = layout.panes().find(|pane| pane.terminal() == Some(caller)) {
         return Ok(Some(pane.id.clone()));
     }
     if let Some(pane) = layout.placement.helpers.get(caller) {

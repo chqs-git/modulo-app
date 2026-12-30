@@ -3,7 +3,7 @@ use std::{env, mem};
 use serde::Deserialize;
 use serde_json::{Map, Value};
 
-use super::document::{Document, Pane, Space, Tab};
+use super::document::{Document, Pane, Space, Tab, Tool};
 use super::layout::{Node, Side};
 use crate::herdr::Error;
 
@@ -82,6 +82,10 @@ pub enum Edit {
     ClosePane {
         pane: String,
     },
+    OpenTool {
+        space: Option<String>,
+        pane: NewPane,
+    },
 }
 
 #[derive(Clone, Deserialize)]
@@ -144,6 +148,10 @@ impl Edit {
                 let index = document.space_index(space)?;
                 if document.spaces[index].tabs.is_empty() {
                     document.spaces.remove(index);
+                    let of_space = |tool: &&Tool| tool.space.as_ref() == Some(space);
+                    let tools = document.tools.iter().filter(of_space);
+                    let tools = tools.map(|tool| tool.pane.id.clone()).collect();
+                    change.closed.extend(take_all(document, tools)?);
                 }
             }
             Edit::CreateTab { space, name, pane } => {
@@ -203,12 +211,28 @@ impl Edit {
                 }
             }
             Edit::SetPaneOptions { pane, options } => {
-                let pane = document.tab_holding(pane)?.layout.pane_mut(pane);
-                let kept = pane.and_then(|pane| pane.options.as_object_mut());
+                let kept = document.pane_mut(pane)?.options.as_object_mut();
                 let kept = kept.ok_or_else(|| Error::new("refused", "this pane has no options"))?;
                 kept.extend(options.clone());
             }
             Edit::ClosePane { pane } => change.closed.push(document.take_pane(pane)?),
+            Edit::OpenTool { space, pane } => {
+                if let Some(space) = space {
+                    document.space_index(space)?;
+                }
+                let same = |tool: &&Tool| tool.space == *space && tool.pane.kind == pane.kind;
+                let id = match document.tools.iter().find(same) {
+                    Some(open) => open.pane.id.clone(),
+                    None => {
+                        let pane = create_pane(document, pane)?;
+                        let id = pane.id.clone();
+                        let space = space.clone();
+                        document.tools.push(Tool { space, pane });
+                        id
+                    }
+                };
+                change.created = Some(id);
+            }
         }
         Ok(change)
     }

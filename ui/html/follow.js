@@ -1,4 +1,5 @@
 import { closeDialog } from '../lib/dialog.js';
+import { $ } from '../lib/dom.js';
 import { keyPressed } from '../lib/keyboard.js';
 import { dropNextFocus } from '../lib/redraw.js';
 import { closeMenu } from '../menus/menu.js';
@@ -14,7 +15,8 @@ const reactions = {
     checkFocus();
     if (!holdsFocus(view.frame)) return;
     closeMenu();
-    closeDialog();
+    // A plugin's dialog can hold a frame of its own.
+    if (!$('#dialog').contains(view.frame)) closeDialog();
     leaveEditing();
     if (id) showPane(id);
     dropNextFocus();

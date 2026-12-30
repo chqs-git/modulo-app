@@ -58,6 +58,10 @@ test('a plugin for another API version is refused', () => {
     { message: `“chat” needs version ${next} of the plugin API, and this modulo has version ${API_VERSION}. Update modulo.` });
 });
 
+test('a plugin made for version 0 still runs', () => {
+  assert.equal(readManifest('chat', JSON.stringify({ ...manifest, api: 0 })).api, 0);
+});
+
 test('a plugin adds a pane type and a command', async () => {
   const pane = { id: 'p1', type: 'chat', options: { session: 'one' } };
   const seen = [];

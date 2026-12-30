@@ -16,16 +16,37 @@ const { paneTypeOf } = await import('../ui/stage/paneTypes.js');
 const plugins = new URL('../plugins/', import.meta.url);
 const read = (path) => readFileSync(new URL(path, plugins), 'utf8');
 
-test('the template runs on this version of the API', async () => {
-  const { script, css } = readManifest('template', read('template/plugin.json'));
-  assert.ok(read(`template/${css}`));
+async function startShipped(name) {
+  const { script, css } = readManifest(name, read(`${name}/plugin.json`));
+  assert.ok(read(`${name}/${css}`));
   const problems = [];
-  const run = createRun('template', { log() {}, whenFailed: (problem) => problems.push(problem) });
-  await startPlugin(run, () => import(new URL(`template/${script}`, plugins)));
+  const run = createRun(name, { log() {}, whenFailed: (problem) => problems.push(problem) });
+  await startPlugin(run, () => import(new URL(`${name}/${script}`, plugins)));
   assert.deepEqual(problems, []);
-  assert.ok(paneTypeOf({ type: 'template' }));
-  assert.ok(actions['template.new']);
-  run.end();
+  return run;
+}
+
+for (const { name, command, paneType } of [
+  { name: 'template', command: 'template.new', paneType: 'template' },
+  { name: 'git', command: 'git.toggle', paneType: 'tool:git' },
+]) {
+  test(`the plugin “${name}” runs on this version of the API`, async () => {
+    const run = await startShipped(name);
+    assert.ok(paneTypeOf({ type: paneType }));
+    assert.ok(actions[command]);
+    run.end();
+  });
+}
+
+const VERSION_1 = [
+  'version', 'panes', 'panes.register', 'panes.open', 'panes.update', 'panes.focus', 'panes.close', 'commands',
+  'commands.register', 'tools', 'tools.register', 'dialogs', 'dialogs.open', 'helpers', 'helpers.connect', 'frames', 'frames.open', 'currentFolder', 'refresh',
+];
+
+test('everything in version 1 of the API is still there', () => {
+  const api = pluginApi(createRun('frozen', { log() {}, whenFailed() {} }));
+  const valueAt = (path) => path.split('.').reduce((part, name) => part?.[name], api);
+  assert.deepEqual(VERSION_1.filter((path) => valueAt(path) === undefined), []);
 });
 
 test('the guide and the types name everything in the API', () => {

@@ -1,7 +1,7 @@
 use serde::Serialize;
 use serde_json::{json, Value};
 
-use super::document::{Document, Space};
+use super::document::{Document, Pane, Space, Tool};
 use super::edit::{Change, Edit};
 use super::placement::{Placement, Terminal};
 use crate::herdr::{change_document, Client, Error};
@@ -12,8 +12,21 @@ pub const NAME: &str = "modulo.spaces";
 #[derive(Serialize)]
 pub struct Layout {
     pub spaces: Vec<Space>,
+    pub tools: Vec<Tool>,
     #[serde(flatten)]
     pub placement: Placement,
+}
+
+impl Layout {
+    pub fn panes(&self) -> impl Iterator<Item = &Pane> {
+        let tabs = self.spaces.iter().flat_map(|space| &space.tabs);
+        let placed = tabs.flat_map(|tab| tab.layout.panes());
+        placed.chain(self.tools.iter().map(|tool| &tool.pane))
+    }
+
+    pub fn tool(&self, id: &str) -> Option<&Tool> {
+        self.tools.iter().find(|tool| tool.pane.id == id)
+    }
 }
 
 pub fn read(client: &Client) -> Result<Layout, Error> {
@@ -23,6 +36,7 @@ pub fn read(client: &Client) -> Result<Layout, Error> {
     Ok(Layout {
         placement: Placement::of(&document, &live),
         spaces: document.spaces,
+        tools: document.tools,
     })
 }
 

@@ -12,6 +12,16 @@ pub const TERMINAL: &str = "terminal";
 pub struct Document {
     pub last_id: u64,
     pub spaces: Vec<Space>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub tools: Vec<Tool>,
+}
+
+// Shown in the side panel. Without a space it belongs to them all.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Tool {
+    pub space: Option<String>,
+    pub pane: Pane,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -93,12 +103,26 @@ impl Document {
             let tabs = std::mem::take(&mut space.tabs).into_iter();
             space.tabs = tabs.filter_map(|tab| tab.without(id)).collect();
         }
+        self.tools.retain(|tool| tool.pane.id != id);
         Ok(pane)
+    }
+
+    pub fn is_tool(&self, id: &str) -> bool {
+        self.tools.iter().any(|tool| tool.pane.id == id)
+    }
+
+    pub fn pane_mut(&mut self, id: &str) -> Result<&mut Pane, Error> {
+        if let Some(index) = self.tools.iter().position(|tool| tool.pane.id == id) {
+            return Ok(&mut self.tools[index].pane);
+        }
+        let pane = self.tab_holding(id)?.layout.pane_mut(id);
+        pane.ok_or_else(|| gone("pane"))
     }
 
     pub fn panes(&self) -> impl Iterator<Item = &Pane> {
         let tabs = self.spaces.iter().flat_map(|space| &space.tabs);
-        tabs.flat_map(|tab| tab.layout.panes())
+        let placed = tabs.flat_map(|tab| tab.layout.panes());
+        placed.chain(self.tools.iter().map(|tool| &tool.pane))
     }
 
     fn tabs_mut(&mut self) -> impl Iterator<Item = &mut Tab> {
