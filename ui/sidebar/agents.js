@@ -21,10 +21,9 @@ function toggle(id) {
   redraw();
 }
 
-function agentItem(pane) {
+function agentItem({ pane, status: { state, since } }) {
   // The name and icon it changes are kept on a terminal.
   const menu = pane.type === 'terminal' ? (event) => openMenu(event, agentMenu(pane)) : null;
-  const { state, since } = paneStatus(pane);
   const name = paneTitle(pane);
   const ring = el('span', { className: `ring ${state}`, title: statusName(state) });
   ring.role = 'img';
@@ -40,19 +39,19 @@ function agentItem(pane) {
   return el('li', { className: 'item agent', oncontextmenu: menu }, button, more);
 }
 
-function group(space, panes) {
+function group(space, agents) {
   const isOpen = !folded.has(space.id);
   const button = el('button', { type: 'button', className: 'entry group', onclick: () => toggle(space.id) },
     icon('chevron'), el('span', { className: 'name', textContent: spaceName(space) }));
   button.dataset.key = `group:${space.id}`;
   button.ariaExpanded = isOpen;
-  return el('li', {}, el('div', { className: 'item' }, button), isOpen && list(panes.map(agentItem)));
+  return el('li', {}, el('div', { className: 'item' }, button), isOpen && list(agents.map(agentItem)));
 }
 
 export function agentsSection() {
-  const groups = layout.spaces
-    .map((space) => ({ space, panes: panesOfSpace(space).filter(paneStatus) }))
-    .filter(({ panes }) => panes.length);
+  // Asked once, since a plugin can fail or answer differently the second time.
+  const agentsIn = (space) => panesOfSpace(space).map((pane) => ({ pane, status: paneStatus(pane) })).filter(({ status }) => status);
+  const groups = layout.spaces.map((space) => ({ space, agents: agentsIn(space) })).filter(({ agents }) => agents.length);
   if (!groups.length) return [];
-  return [el('hr'), heading('Agents'), list(groups.map(({ space, panes }) => group(space, panes)))];
+  return [el('hr'), heading('Agents'), list(groups.map(({ space, agents }) => group(space, agents)))];
 }

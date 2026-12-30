@@ -1,7 +1,7 @@
 import { remapShortcuts } from '../commands/table.js';
 import { $ } from '../lib/dom.js';
 import { invoke } from '../lib/tauri.js';
-import { setValue } from './jsonc.js';
+import { setInside, setValue } from './jsonc.js';
 import { applyLook, isFont, usualTokens } from './look.js';
 import { parseSettings, readConfig } from './read.js';
 import { template } from './template.js';
@@ -10,14 +10,18 @@ const CHECK_MS = 1000;
 const LAST_GOOD = 'modulo.config';
 
 let applied = null;
+let plugins = {};
 let onChange = () => {};
 let saving = Promise.resolve();
 let checking = Promise.resolve();
 
+const read = (text) => readConfig(text, { usualTokens: usualTokens(), isFont });
+
 function apply(text) {
-  const config = readConfig(text, { usualTokens: usualTokens(), isFont });
+  const config = read(text);
   applyLook(config);
   remapShortcuts(config.shortcuts);
+  plugins = config.plugins;
   applied = text;
 }
 
@@ -69,19 +73,28 @@ export async function followConfig(callback) {
   setTimeout(() => followConfig(callback), CHECK_MS);
 }
 
-async function saveTheme(theme) {
+async function saveChange(change) {
   const text = await invoke('config_read') ?? template(usualTokens());
   parseSettings(text);
-  await invoke('config_write', { text: setValue(text, 'theme', theme) });
+  const changed = change(text);
+  // Any other mistake in the file would keep the change from being applied.
+  read(changed);
+  await invoke('config_write', { text: changed });
   await checkConfig();
 }
 
 // One at a time, or a theme picked earlier could be saved last.
-export function chooseTheme(theme) {
-  const saved = saving.then(() => saveTheme(theme));
+function save(change) {
+  const saved = saving.then(() => saveChange(change));
   saving = saved.catch(() => {});
   return saved;
 }
+
+export const chooseTheme = (theme) => save((text) => setValue(text, 'theme', theme));
+
+export const isPluginOn = (name) => plugins[name] !== false;
+
+export const turnPlugin = (name, isOn) => save((text) => setInside(text, 'plugins', name, isOn));
 
 export async function editConfig() {
   // A file the app cannot read is one to open and fix.

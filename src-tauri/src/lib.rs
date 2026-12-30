@@ -6,6 +6,7 @@ mod herdr;
 pub mod html;
 mod menu;
 mod notification;
+mod plugins;
 mod spaces;
 pub mod web;
 
@@ -17,6 +18,8 @@ use tauri::webview::PageLoadEvent;
 use tauri::{App, Builder, Manager, Runtime};
 
 fn build<R: Runtime>(builder: Builder<R>) -> tauri::Result<App<R>> {
+    let mut context = tauri::generate_context!();
+    plugins::assets::add_plugins(&mut context);
     builder
         .manage(Arc::new(herdr::Client::default()))
         .manage(Watching::default())
@@ -50,6 +53,8 @@ fn build<R: Runtime>(builder: Builder<R>) -> tauri::Result<App<R>> {
             html::commands::html_report,
             menu::menu_set,
             notification::notify_in_background,
+            plugins::commands::plugins_list,
+            plugins::commands::plugins_log,
             spaces::commands::spaces_read,
             spaces::commands::spaces_edit,
             spaces::commands::spaces_take_focus,
@@ -59,7 +64,7 @@ fn build<R: Runtime>(builder: Builder<R>) -> tauri::Result<App<R>> {
             web::commands::web_go,
             web::commands::web_take_focus_back,
         ])
-        .build(tauri::generate_context!())
+        .build(context)
 }
 
 pub fn run() {

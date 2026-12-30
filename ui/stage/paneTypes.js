@@ -1,20 +1,41 @@
 import { attempt } from '../lib/attempt.js';
+import { check } from '../lib/check.js';
 import { agentIcon } from '../spaces/icons.js';
+import { standIn } from './standIn.js';
 
 const types = new Map();
-
-const unknown = { title: ({ type }) => type };
+const standIns = new Map();
 
 export const paneTypeOf = (pane) => types.get(pane.type);
 
 export function registerPaneType(definition) {
-  const { type } = definition;
-  if (types.has(type)) throw new Error(`there is already a pane type “${type}”`);
+  const { type, title, open } = definition;
+  check(!types.has(type), `there is already a pane type “${type}”`);
+  check(typeof type === 'string' && type, 'a pane type needs a “type”');
+  check(typeof title === 'function' && typeof open === 'function', `the pane type “${type}” needs the functions “title” and “open”`);
   types.set(type, definition);
+  standIns.delete(type);
 }
 
-const typeOrUnknown = (pane) => paneTypeOf(pane) ?? unknown;
+export const removePaneType = (type) => types.delete(type);
 
-export const paneTitle = (pane) => attempt(pane.type, () => typeOrUnknown(pane).title(pane), () => pane.type);
-export const paneAgentIcon = (pane) => agentIcon(attempt(pane.type, () => typeOrUnknown(pane).icon?.(pane)));
-export const paneStatus = (pane) => attempt(pane.type, () => typeOrUnknown(pane).status?.(pane)) ?? null;
+// What its panes say while nothing can show them.
+export function explainMissing(type, reason) {
+  if (!types.has(type)) standIns.set(type, standIn(type, reason));
+}
+
+// The same object until the type is added or removed, which is how an open view notices.
+export function shownTypeOf({ type }) {
+  if (types.has(type)) return types.get(type);
+  if (!standIns.has(type)) standIns.set(type, standIn(type, `Nothing here can show a “${type}” pane yet`));
+  return standIns.get(type);
+}
+
+function ask(pane, question, whenFailed) {
+  const definition = shownTypeOf(pane);
+  return attempt(definition, () => question(definition), whenFailed);
+}
+
+export const paneTitle = (pane) => ask(pane, (type) => String(type.title(pane)), () => pane.type);
+export const paneAgentIcon = (pane) => agentIcon(ask(pane, (type) => type.icon?.(pane)));
+export const paneStatus = (pane) => ask(pane, (type) => type.status?.(pane)) ?? null;

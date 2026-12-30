@@ -10,3 +10,8 @@ export function showAlert(error) {
 export function clearAlert() {
   $('#alert').hidden = true;
 }
+
+// Only when it still says this.
+export function dropAlert(message) {
+  if ($('#alert').textContent === message) clearAlert();
+}

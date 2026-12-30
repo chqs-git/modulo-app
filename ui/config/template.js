@@ -31,5 +31,8 @@ ${Object.entries(usualTokens).map(tokenLine).join('\n')}
   "shortcuts": {
 ${commandGroups.map((group) => shortcutLines(group).join('\n')).join('\n\n')}
   },
+
+  // Plugins are on unless one is set to false here, as in "chat": false. The Plugins page changes this too.
+  "plugins": {},
 }
 `;

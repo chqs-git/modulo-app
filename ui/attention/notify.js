@@ -7,6 +7,8 @@ import { terminalAt } from '../terminals/model.js';
 import { newsBetween, snapshotOf, snapshotOfStatus } from './change.js';
 
 let known = new Map();
+let isChecking = false;
+let isAskedAgain = false;
 
 function snapshotOfPane(pane, before) {
   if (pane.type !== 'terminal') return paneTypeOf(pane) && snapshotOfStatus(paneStatus(pane));
@@ -14,7 +16,7 @@ function snapshotOfPane(pane, before) {
   return terminal && snapshotOf(terminal, before);
 }
 
-export function notifyChanges() {
+function check() {
   const seen = new Map();
   for (const space of layout.spaces) {
     for (const pane of panesOfSpace(space)) {
@@ -29,4 +31,18 @@ export function notifyChanges() {
     }
   }
   known = seen;
+}
+
+// A plugin that fails while asked for its status asks for a check too. Inside this one it would tell the same
+// news twice, so it comes after, and only once.
+export function notifyChanges() {
+  isAskedAgain = isChecking;
+  if (isChecking) return;
+  isChecking = true;
+  try {
+    check();
+    if (isAskedAgain) check();
+  } finally {
+    isChecking = false;
+  }
 }
