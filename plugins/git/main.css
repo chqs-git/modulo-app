@@ -1,0 +1,93 @@
+.git-panel { height: 100%; }
+.git-panel [hidden] { display: none; }
+.git-repository { display: flex; flex-direction: column; height: 100%; }
+.git-problem-box { padding: var(--space-l); }
+.git-problem, .git-hint { color: var(--text-secondary); white-space: pre-wrap; }
+.git-problem, .git-error, .git-branch, .git-diff { user-select: text; -webkit-user-select: text; }
+
+.git-bar {
+  display: flex;
+  flex: none;
+  gap: var(--space-s);
+  align-items: center;
+  padding: var(--space-xs) var(--space-s) var(--space-xs) var(--space-m);
+  border-bottom: var(--line) solid var(--divider);
+}
+.git-branch { flex: 1; overflow: hidden; color: var(--text-secondary); text-overflow: ellipsis; white-space: nowrap; }
+
+.git-files { flex: 0 1 auto; max-height: 35%; overflow: auto; padding: var(--space-xs) var(--space-s); }
+.git-heading { flex: 1; margin: 0; color: var(--text-secondary); font: var(--font-small); }
+.git-list { margin: 0 0 var(--space-xs); padding: 0; list-style: none; }
+.git-row { display: flex; gap: var(--space-s); align-items: center; }
+.git-file {
+  display: flex;
+  flex: 1;
+  gap: var(--space-s);
+  min-width: 0;
+  padding: var(--space-xs) var(--space-s);
+  border-radius: var(--radius);
+  text-align: left;
+}
+.git-file:hover { background: var(--row-hover); }
+.git-file[aria-pressed='true'] { background: var(--row-selected); }
+.git-name { overflow: hidden; text-overflow: ellipsis; white-space: pre; }
+.git-change { flex: 1 0 auto; max-width: 50%; overflow: hidden; color: var(--text-faint); text-overflow: ellipsis; white-space: pre; }
+
+.git-button { flex: none; padding: var(--space-xs) var(--space-s); border-radius: var(--radius); color: var(--accent); }
+.git-button:hover { background: var(--row-hover); }
+.git-button:disabled { color: var(--text-faint); }
+
+.git-diff {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  border-top: var(--line) solid var(--divider);
+  font: var(--font-code);
+}
+@keyframes git-appear { from { opacity: 0; } }
+@keyframes git-pulse { 50% { opacity: 0.4; } }
+.git-diff[aria-busy='true'] { opacity: 0.5; transition: opacity 0.1s 0.15s; }
+
+.git-skeleton { display: flex; flex-direction: column; gap: var(--space-m); padding: var(--space-m); animation: git-appear 0.15s backwards; }
+.git-bone { width: 70%; height: var(--space-m); border-radius: var(--radius); background: var(--row-selected); animation: git-pulse 1.2s ease-in-out infinite; }
+.git-bone:nth-child(3n) { width: 45%; }
+.git-bone:nth-child(3n + 1) { width: 85%; }
+@media (prefers-reduced-motion: reduce) { .git-bone { animation: none; } }
+
+.git-line { width: max-content; min-width: 100%; padding: 0 var(--space-s); box-sizing: border-box; white-space: pre; }
+.git-line-added { color: var(--good); }
+.git-line-removed { color: var(--bad); }
+.git-line-hunk { color: var(--info); }
+.git-line-note { color: var(--text-faint); }
+
+.git-error { flex: none; max-height: 30%; margin: 0; overflow: auto; padding: 0 var(--space-m); color: var(--bad); white-space: pre-wrap; }
+.git-commit { display: flex; flex-direction: column; gap: var(--space-m); padding: var(--space-s); }
+.git-step { position: relative; display: flex; flex-direction: column; gap: var(--space-xs); padding-left: var(--space-l); }
+.git-step .git-button { align-self: start; }
+.git-step::before {
+  position: absolute;
+  top: var(--space-xs);
+  left: var(--space-xs);
+  box-sizing: border-box;
+  width: var(--space-m);
+  height: var(--space-m);
+  border: var(--line) solid var(--text-secondary);
+  border-radius: 50%;
+  content: '';
+}
+.git-step-now::before { background: var(--text-secondary); }
+.git-step-new::before { border-color: var(--accent); }
+.git-last { margin: 0; overflow-wrap: anywhere; user-select: text; -webkit-user-select: text; }
+.git-staged-list { max-height: 25vh; overflow: auto; }
+.git-staged { display: flex; gap: var(--space-s); }
+.git-commit .git-hint { margin: 0; }
+.git-message {
+  padding: var(--space-xs) var(--space-s);
+  border: var(--line) solid var(--divider);
+  border-radius: var(--radius);
+  background: var(--stage);
+  color: inherit;
+  font: inherit;
+  resize: vertical;
+}
+.git-actions { display: flex; gap: var(--space-s); justify-content: end; }

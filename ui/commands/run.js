@@ -19,6 +19,8 @@ import { newSpace, newTab, openWebPage } from '../spaces/actions.js';
 import { panesIn } from '../spaces/layout.js';
 import { current, openSpace, openTab, selectPane } from '../spaces/selection.js';
 import { layout } from '../spaces/store.js';
+import { isToolFocused } from '../tools/panel.js';
+import { closeShownTool } from '../tools/shown.js';
 import { openWebView } from '../web/views.js';
 import { openHelp } from './help.js';
 import { symbols } from './shortcuts.js';
@@ -72,7 +74,7 @@ export const actions = {
   'pane.next': (shown) => stepPane(shown, 1),
   'pane.previous': (shown) => stepPane(shown, -1),
   'pane.rename': ({ pane }) => pane?.type === 'terminal' && renamePane(pane, 'title'),
-  'pane.close': ({ pane }) => pane && close(closePaneItem(pane)),
+  'pane.close': ({ pane }) => (isToolFocused() ? closeShownTool() : pane && close(closePaneItem(pane))),
 
   'web.open': (shown) => openWebPage(shown),
   'web.address': ({ pane }) => openWebView(pane?.id)?.focusAddress(),

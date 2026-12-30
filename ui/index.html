@@ -10,6 +10,7 @@
   <link rel="stylesheet" href="styles/base.css">
   <link rel="stylesheet" href="styles/sidebar.css">
   <link rel="stylesheet" href="styles/stage.css">
+  <link rel="stylesheet" href="styles/tools.css">
   <link rel="stylesheet" href="vendor/xterm/xterm.css">
   <link rel="stylesheet" href="styles/terminal.css">
   <link rel="stylesheet" href="styles/web.css">
@@ -27,7 +28,14 @@
     <div id="config-problem" role="alert" hidden></div>
     <div id="footer"></div>
   </nav>
-  <main id="stage"></main>
+  <div id="work">
+    <div id="header"></div>
+    <div class="split row">
+      <main id="stage"></main>
+      <div id="tool-divider" class="divider" hidden></div>
+      <aside id="tool" tabindex="0" hidden></aside>
+    </div>
+  </div>
   <div id="menu" popover="manual" tabindex="-1"></div>
   <dialog id="dialog"></dialog>
 </body>

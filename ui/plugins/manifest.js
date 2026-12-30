@@ -1,6 +1,8 @@
 import { check, checkObject } from '../lib/check.js';
 
-export const API_VERSION = 0;
+export const API_VERSION = 1;
+// Version 1 is version 0, frozen.
+const OLDEST_API_VERSION = 0;
 
 const NAME = /^[a-z][a-z\d-]*$/;
 // No scheme, `%` or part that starts with a dot, which could all lead out of the folder.
@@ -12,7 +14,7 @@ const isInsideFolder = (path) => isText(path) && PATH.test(path);
 function checkApi(name, api) {
   check(Number.isInteger(api) && api >= 0, `“${name}”: “api” must be the version of the plugin API it needs, like ${API_VERSION}`);
   const fix = api > API_VERSION ? 'Update modulo' : 'Update the plugin';
-  check(api === API_VERSION, `“${name}” needs version ${api} of the plugin API, and this modulo has version ${API_VERSION}. ${fix}.`);
+  check(api >= OLDEST_API_VERSION && api <= API_VERSION, `“${name}” needs version ${api} of the plugin API, and this modulo has version ${API_VERSION}. ${fix}.`);
 }
 
 export function readManifest(folder, text) {

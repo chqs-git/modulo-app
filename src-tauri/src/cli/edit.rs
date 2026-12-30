@@ -106,7 +106,10 @@ pub fn relocate(context: &Context, arguments: &mut Arguments) -> Result<String, 
         return Err(usage("a pane can only be hidden when it opens"));
     }
     let pane = match target::find(context, &id)? {
-        Target::Pane(pane) => pane.id,
+        Target::Pane(pane) => {
+            target::refuse_tool(context, &pane)?;
+            pane.id
+        }
         Target::Terminal { address } => return place.put(context, terminal_pane(&address)),
     };
     let edit = match (place.spot, &place.beside) {
@@ -132,6 +135,7 @@ pub fn focus(context: &Context, arguments: &mut Arguments) -> Result<String, Err
         let message = format!("{id} is hidden. Show it first: modulo pane move {id}");
         return Err(Error::new("refused", message));
     };
+    target::refuse_tool(context, &pane)?;
     wish::request(&context.client, &pane.id)?;
     Ok(String::new())
 }

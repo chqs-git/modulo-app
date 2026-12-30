@@ -1,0 +1,8 @@
+{
+  "name": "git",
+  "version": "0.1.0",
+  "api": 1,
+  "script": "main.js",
+  "css": "main.css",
+  "helper": "bin/helper"
+}

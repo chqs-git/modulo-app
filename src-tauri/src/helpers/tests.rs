@@ -434,3 +434,22 @@ fn a_new_pane_does_not_take_over_what_an_old_one_left() {
     assert!(home.follow(0).replay(false).is_empty());
     home.close();
 }
+
+#[test]
+fn a_tool_has_a_helper_until_it_closes() {
+    let mut home = Home::new();
+    let tool = json!({ "type": "tool:git", "options": {} });
+    let open = json!({ "action": "open_tool", "space": "s1", "pane": tool });
+    home.pane = edit(&home.client, open).unwrap();
+    home.start(ECHO);
+    assert_eq!(home.live().len(), 1);
+    assert!(store::read(&home.client)
+        .unwrap()
+        .placement
+        .unplaced
+        .is_empty());
+
+    home.close();
+
+    assert!(home.live().is_empty());
+}

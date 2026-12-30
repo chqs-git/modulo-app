@@ -1,6 +1,7 @@
 # Writing a modulo plugin
 
-For agents. This guide, `template/` and `api.d.ts`, all in this folder, are everything you need.
+For agents. This guide, `template/` and `api.d.ts`, all in this folder, are everything you need. `git/` is a
+larger example: a tool with a dialog and a helper.
 `api.d.ts` has the exact types, and wins when the two disagree.
 
 modulo is a macOS app that shows terminals, web pages and other panes in spaces and tabs. A plugin is a
@@ -18,15 +19,17 @@ ln -s ~/work/notes ~/.modulo/plugins/notes
 
 1. Replace `template` with the new name everywhere: `name` in `plugin.json`, `TYPE` in `main.js`, and the
    class names in `main.css`. The link must have the same name as `name`.
-2. The app finds the plugin within a second, and reloads it whenever one of its files changes. It never
-   needs a restart. There is no build step.
+2. The app finds the plugin within a second, and reloads it whenever one of its files changes, also one that
+   the script imports. It never needs a restart. There is no build step.
 
 ## What it can and cannot do
 
 It can:
 
 - add kinds of pane, and draw anything in them with plain HTML, CSS and JavaScript
+- add tools: an icon that opens a panel on the right, beside the panes
 - add commands to the palette (Cmd+K)
+- show a dialog
 - open, update, focus and close panes, also web pages
 - show HTML it does not trust in a sandboxed frame
 - report a status, which drives the dots, notifications and the sidebar
@@ -54,7 +57,7 @@ reach, but change without notice.
 {
   "name": "notes",
   "version": "0.1.0",
-  "api": 0,
+  "api": 1,
   "script": "main.js",
   "css": "main.css",
   "helper": "bin/helper"
@@ -63,7 +66,7 @@ reach, but change without notice.
 
 - `name`: lowercase letters, digits and dashes, starting with a letter. The same as the folder in `~/.modulo/plugins`.
 - `version`: any text. It is written to the log at every start.
-- `api`: the number `0`, the only version so far.
+- `api`: the number `1`. See [Versions](#versions).
 - `script`: a module that exports `activate`.
 - `css`, `helper`: optional. Leave them out when there is no such file.
 
@@ -82,7 +85,18 @@ export function activate(modulo) {
 plugin is reloaded or turned off: stop timers and remove listeners on `window` or `document` there. Pane
 types, commands, CSS and helper connections are removed for you.
 
-`modulo.version` is the version of the API, `0`.
+A timer made in `open` has to stop in two places, since a reload does not call the view's `close()`:
+
+```js
+const stops = new Set(); // in activate, which returns () => stops.forEach((stop) => stop())
+
+const timer = setInterval(look, 2000); // in open
+const stop = () => clearInterval(timer);
+stops.add(stop);
+return { close() { stop(); stops.delete(stop); } };
+```
+
+`modulo.version` is the version of the API, `1`.
 
 ## Panes
 
@@ -129,7 +143,7 @@ Called the first time the pane is shown, and again after a reload or a restart. 
 not a promise.
 
 - `element`: an empty box that fills the pane. It does not scroll by itself: give what you put in it
-  `height: 100%; overflow: auto`.
+  `height: 100%; overflow: auto`. `element.isConnected` is false while its tab is out of sight: skip regular work then.
 - `options`: what was last saved. This is how a pane comes back after a restart.
 - `save(options)`: keeps these options, and leaves the others as they are. Only the top level is merged, so
   save a nested object whole. They are written to disk as JSON: keep them small, and never save a password.
@@ -137,7 +151,9 @@ not a promise.
   returns a promise that never rejects: the app tells the user when it fails.
 - The view it returns, all optional:
   - `update(options)`: the options were changed from outside. Gets all that are saved, not only the changed ones. Not called for your own `save`.
-  - `focus()`: the pane was given the keyboard. Focus your field here.
+  - `focus()`: the pane was given the keyboard, when it is opened or chosen, or by a click on a part that does not
+    take the keyboard itself. On macOS that includes buttons. Focus your field here. If the field only appears later, focus it then,
+    unless the keyboard has moved on.
   - `drop(paths)`: files were dropped on the pane. The browser's own `drop` event never comes.
   - `restyle()`: the theme changed. Only for what CSS does not reach, like a canvas.
   - `close()`: the pane is gone for good. Not called when the app quits or the plugin is reloaded.
@@ -175,6 +191,58 @@ Call it when a `title`, `icon` or `status` has changed for any reason but `save`
 busy.add(id);
 modulo.refresh();
 ```
+
+## Tools
+
+A pane is for work that has a place among the user's terminals. A tool is something to have at hand beside them:
+a git client, a database browser, notes. Its icon is at the top right. A click opens its panel, another click closes it.
+
+### `modulo.tools.register(tool)`
+
+```js
+modulo.tools.register({
+  type: 'notes',
+  title: 'Notes',
+  icon: 'pencil',
+  scope: 'global',
+  keep: true,
+  options: ({ folder }) => ({ folder }),
+  open: openNotes,
+});
+```
+
+- `type`: unique among the tools. `title` is text here, not a function.
+- `scope`: `space` when left out, and every space has its own. With `global` there is one for the whole app, which stays
+  open when the user goes to another space.
+- `keep`: whether closing only hides it. Without it, closing ends the tool: its view, its options and its helper. The next
+  click starts a new one.
+
+  | | `scope: 'space'` | `scope: 'global'` |
+  |---|---|---|
+  | without `keep` | shows the state of the space, like git | a look at something shared, like a cluster |
+  | `keep: true` | notes of a project | a database client, a scratchpad |
+
+- `options({ folder })`: what a new one starts with. `folder` is the folder of the space, or `null` when there is none or it is
+  on another machine.
+- `open(pane)`: the same as for a [pane](#openpane), with the same `save` and view. A tool that is open or hidden comes back
+  after a restart. While it is hidden, `element.isConnected` is false. `helpers`, `panes.update` and `panes.close` take its `id`.
+- When the user turns the plugin off, a tool that is not kept is ended. One that is kept keeps its options, and its helper is stopped.
+- `modulo pane update` and `modulo pane close` take a tool's `id` too, with `tool:notes` as its type. `modulo pane open` in its
+  helper opens a new tab in its space.
+- It gets a palette command by itself, `<type>.toggle`. The panel is narrow, 280 pixels at least, and the user can widen it.
+
+## `modulo.dialogs.open(dialog)`
+
+For a question or a form that needs the user's attention:
+
+```js
+const dialog = modulo.dialogs.open({ title: 'Rename', element: form, onClose: () => { isAsking = false; } });
+dialog.close();
+```
+
+`element` is put under the title, and grows up to 70% of the window. Escape and a click outside close it too, so keep what was
+typed. There is one dialog at a time: opening another closes it. Do not make your own with `<dialog>` or `position: fixed`:
+web pages are drawn over everything that the app does not know of.
 
 ## Commands
 
@@ -244,7 +312,10 @@ In `open`:
 ```js
 const helper = modulo.helpers.connect(id, {
   after: options.position ?? 0,
-  onMessage(message, position) { list.textContent = message.files.join('\n'); },
+  onMessage(message, position) {
+    list.textContent = message.files.join('\n');
+    save({ position });
+  },
   onCaughtUp(isRunning) { start(isRunning).catch(showProblem); },
   onExit() { list.textContent = 'The helper ended'; },
 });
@@ -257,16 +328,20 @@ const showProblem = ({ message }) => { list.textContent = message; };
 
 - `connect` only listens. First it replays all the helper wrote since the pane was opened, then it calls
   `onCaughtUp(isRunning)` once. Call `start` there when it is not running.
-- `after`: continue after the `position` of a message, instead of from the beginning. Leave it out unless the
-  pane has kept what came before.
+- `after`: continue after the `position` of a message, instead of from the beginning, so that nothing is handled twice.
+  Positions only grow, also when the helper is stopped and started. Leave it out, and do not save `position`, when the pane is
+  drawn from the whole replay. With it, ask the helper again for what the pane must show, or `save` that too.
+- All it writes is kept on disk until the pane is closed, and `stop` and `start` do not clear it. A helper that watches
+  something must write only when it has changed.
 - `helper.start({ args, folder })`: does nothing when it is running. It runs in `folder`, or the home folder.
-- `helper.send(message)`: anything JSON can hold. Rejects when the helper is not running.
+- `helper.send(message)`: anything JSON can hold, also a megabyte of it. Rejects when the helper is not running.
 - `helper.stop()`: ends it. `onExit` is called when it ends for any reason but a closed pane.
 - `helper.disconnect()`: stops listening and leaves it running. Rarely needed.
 - `start`, `send` and `stop` can reject, for example when the program is missing. Handle it, or the plugin may be turned off.
 - Flush stdout after every line. Print nothing else there: a line that is not JSON goes to the plugin's log.
 - What it writes to stderr: `hc read modulo-helper-<pane id>`.
-- A changed helper is not restarted by a reload. Call `stop` and `start`, or close the pane and open another.
+- A changed helper is not restarted by a reload. Call `stop` and `start`, or close the pane and open another. After an
+  update of your plugin, the new script can meet the old helper: when their messages change, let the helper tell its version.
 - Its `PATH` can be shorter than in the user's shell. Do not count on programs from Homebrew being found by name.
 
 ## Look
@@ -320,6 +395,7 @@ Do all of these before you say that it works.
    ```
 
    `modulo` is the app's program. When it is not on the `PATH`, it is `<modulo-app>/target/debug/modulo`.
+   `modulo pane --help` lists the rest. Without `pane`, it starts another copy of the app, even with `--help`.
    Close only panes you opened, with `modulo pane close "$id"`.
 4. **It reacts.** You cannot click in a plugin's pane from the command line. Instead, add a few lines to `open`
    for a moment that fill in the form, call `form.requestSubmit()` and `throw new Error(JSON.stringify(result))`,
@@ -343,11 +419,22 @@ of its files. The rest of the app goes on.
 - **State kept only in variables.** A reload or a restart loses it. `save` it, or let a helper keep it.
 - **One variable for all panes.** The user can open several of a type. Keep state inside `open`, or by pane `id`.
 - **`alert`, `confirm` and `prompt`.** They hold up the whole app. Ask in the pane.
-- **Moving the focus unasked.** Only focus a field in `focus()`, or after a click.
-- **`node_modules` and `target` are not watched.** A change there does not reload the plugin.
+- **Moving the focus unasked.** Only focus a field in `focus()`, in a dialog you just opened, or after a click.
+- **`node_modules`, `target` and `__pycache__` are not watched.** A change there does not reload the plugin.
+
+## Versions
+
+Version 1 is frozen. What is in it keeps its name and its meaning, and a later modulo goes on running plugins made for it.
+
+- It can grow: new calls, new optional fields, new icons. The number stays `1`. An older modulo lacks them, so check
+  before you use one: `if (modulo.something)`. Ignore fields and values you do not know.
+- A change that would break a plugin becomes version 2, and modulo then runs plugins for either.
+- A plugin for a version that modulo does not have is refused, with a message that says which one to update.
+- Version 0 was the same API before the freeze. Its plugins still run.
 
 ## Changing the API
 
 For work on `modulo-app` itself: a pull request that changes the API in `ui/plugins/` or `api.d.ts` also
-updates this guide and the template. `tests/pluginDocs.test.js` fails when a name is missing here, or when
-the template no longer runs.
+updates this guide and the template. `tests/pluginDocs.test.js` fails when a name is missing here, when something of
+version 1 is gone, or when a plugin in this folder no longer starts. `tests/pluginImports.test.js` fails when one imports
+anything but its own files and `api.d.ts`.

@@ -1,3 +1,5 @@
+#work { display: flex; flex: 1; flex-direction: column; min-width: 0; }
+#work > .split { flex: 1; }
 #stage { display: flex; flex: 1; flex-direction: column; min-width: 0; background: var(--stage); }
 
 .header {
@@ -17,7 +19,7 @@
   white-space: nowrap;
 }
 .header .rename { grid-column: 2; text-align: center; }
-.header .icon-button { justify-self: end; }
+.header .actions { display: flex; grid-column: 3; gap: var(--space-xs); align-items: center; justify-self: end; }
 
 .tabs {
   display: flex;

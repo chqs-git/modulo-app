@@ -1,6 +1,4 @@
-import { $, el, iconButton } from '../lib/dom.js';
-import { openMenu } from '../menus/menu.js';
-import { paneMenu } from '../menus/paneMenu.js';
+import { $, el } from '../lib/dom.js';
 import { newSpace, newTab } from '../spaces/actions.js';
 import { paneIds, panesIn, panesOfSpace } from '../spaces/layout.js';
 import { current } from '../spaces/selection.js';
@@ -13,16 +11,6 @@ import { tabStrip } from './tabs.js';
 
 let shownTab = null;
 let shownBody = { element: null, drawnFrom: null };
-
-function header(space, pane) {
-  const title = pane && el('span', { className: 'title', textContent: paneTitle(pane) });
-  if (title) title.dataset.key = 'title';
-  const bar = el('header', { className: 'header' },
-    title,
-    pane && iconButton('⋯', 'Pane menu', (event) => openMenu(event, paneMenu(space, pane))));
-  bar.dataset.tauriDragRegion = '';
-  return bar;
-}
 
 function nodeView(node) {
   if (!node.children) return paneView(node);
@@ -75,12 +63,12 @@ function labelPanes(tab) {
 
 export function drawStage() {
   const shown = current();
-  const { space, tab, pane } = shown;
+  const { space, tab } = shown;
   const scrolled = $('.tabs')?.scrollLeft ?? 0;
-  const bars = [header(space, pane), space?.tabs.length > 1 && tabStrip(space, tab)].filter(Boolean);
+  const bars = space?.tabs.length > 1 ? [tabStrip(space, tab)] : [];
   replaceStage(bars, body(shown));
   if (tab) labelPanes(tab);
-  const panes = layout.spaces.flatMap(panesOfSpace);
+  const panes = [...layout.spaces.flatMap(panesOfSpace), ...layout.tools.map((tool) => tool.pane)];
   updateViews(panes);
   closeViewsExcept(new Set(paneIds(panes)));
   const strip = $('.tabs');

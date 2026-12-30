@@ -67,6 +67,8 @@
   --sidebar-width: 240px;
   --header-height: 38px;
   --menu-width: 180px;
+  --tool-width: 480px;
+  --tool-min-width: 280px;
   --dialog-width: 480px;
   --tile-height: 40px;
   --bar-tile-size: 104px;

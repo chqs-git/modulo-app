@@ -1,0 +1,20 @@
+.tool-button { display: flex; padding: var(--space-xs); }
+.tool-button .icon { width: var(--row-icon-size); height: var(--row-icon-size); }
+.tool-button:hover .icon { background: var(--text); }
+.tool-button[aria-pressed='true'] { background: var(--row-selected); }
+.tool-button[aria-pressed='true'] .icon { background: var(--accent); }
+
+#tool {
+  position: relative;
+  flex: none;
+  width: var(--tool-width);
+  min-width: var(--tool-min-width);
+  max-width: calc(100% - var(--tool-min-width));
+  border-top: var(--line) solid var(--divider);
+  outline: none;
+  background: var(--stage);
+}
+[data-keyboard] #tool:focus {
+  outline: var(--focus-ring) solid var(--accent);
+  outline-offset: calc(-1 * var(--focus-ring));
+}

@@ -1,3 +1,4 @@
+import { showAlert } from '../lib/alert.js';
 import { attempt } from '../lib/attempt.js';
 import { isObject } from '../lib/check.js';
 import { el } from '../lib/dom.js';
@@ -12,6 +13,11 @@ const open = new Map();
 const inOrder = (key, value) => (isObject(value) ? Object.fromEntries(Object.entries(value).sort()) : value);
 const isSame = (one, other) => JSON.stringify(one, inOrder) === JSON.stringify(other, inOrder);
 
+// A view can still save while its pane is being closed.
+function failedToSave(error) {
+  if (error.kind !== 'not_found') showAlert(error);
+}
+
 function openView({ id, type, options: saved }, definition, saves = { waiting: 0 }) {
   const element = el('div', { className: 'pane-body' });
   const options = saved ?? {};
@@ -19,7 +25,7 @@ function openView({ id, type, options: saved }, definition, saves = { waiting: 0
   async function save(changes) {
     Object.assign(shown.known, changes);
     saves.waiting += 1;
-    await savePaneOptions(id, changes);
+    await savePaneOptions(id, changes, failedToSave);
     saves.waiting -= 1;
     redraw();
   }

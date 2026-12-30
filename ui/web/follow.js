@@ -11,6 +11,7 @@ import { closeMenu } from '../menus/menu.js';
 import { leaveEditing } from '../menus/rename.js';
 import { current, showPane } from '../spaces/selection.js';
 import { savePaneOptions } from '../spaces/store.js';
+import { focusTool, isToolFocused } from '../tools/panel.js';
 import { isWebAddress } from './address.js';
 import { syncWebPanes } from './sync.js';
 import { openWebView } from './views.js';
@@ -65,11 +66,18 @@ const reactions = {
 // WebKit keeps the focus in a closed dialog for a moment.
 const hasNoFocus = ({ activeElement: focused, body }) => focused === body || !focused?.checkVisibility();
 
+let wasCovered = false;
+let cameFromTool = false;
+
 function onCoverChange() {
   syncWebPanes();
+  if (isStageCovered() && !wasCovered) cameFromTool = isToolFocused();
+  wasCovered = isStageCovered();
   // A page still in view would keep the keyboard.
   if (isStageCovered()) invoke('web_take_focus_back').catch(showAlert);
-  else if (hasNoFocus(document)) openWebView(current().pane?.id)?.focus();
+  else if (!hasNoFocus(document)) return;
+  else if (cameFromTool) focusTool();
+  else openWebView(current().pane?.id)?.focus();
 }
 
 // A page takes the keyboard when it focuses a field of its own.

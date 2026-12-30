@@ -11,6 +11,8 @@ use crate::spaces::store;
 pub struct Place {
     pub spot: Spot,
     pub beside: Option<String>,
+    // Of the tool it was to go beside, whose panel holds nothing else.
+    space: Option<String>,
 }
 
 #[derive(Clone, Copy)]
@@ -41,7 +43,22 @@ impl Place {
             },
             None => target::pane_of_caller(context)?,
         };
-        Ok(Self { spot, beside })
+        let layout = store::read(&context.client)?;
+        Ok(match beside.as_deref().and_then(|id| layout.tool(id)) {
+            Some(tool) => Self {
+                spot: match spot {
+                    Spot::Side(_) => Spot::Tab,
+                    other => other,
+                },
+                beside: None,
+                space: tool.space.clone(),
+            },
+            None => Self {
+                spot,
+                beside,
+                space: None,
+            },
+        })
     }
 
     pub fn put(&self, context: &Context, pane: NewPane) -> Result<String, Error> {
@@ -61,6 +78,9 @@ impl Place {
     }
 
     pub fn space(&self, context: &Context) -> Result<String, Error> {
+        if let Some(space) = &self.space {
+            return Ok(space.clone());
+        }
         let spaces = store::read(&context.client)?.spaces;
         let holding = spaces.iter().find(|space| {
             let mut layouts = space.tabs.iter().map(|tab| &tab.layout);

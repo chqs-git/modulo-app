@@ -3,6 +3,7 @@ import { dropAlert, showAlert } from '../lib/alert.js';
 import { tellOnce } from '../lib/attempt.js';
 import { redraw } from '../lib/redraw.js';
 import { invoke } from '../lib/tauri.js';
+import { endToolsOf } from '../tools/ending.js';
 import { catchStrayErrors, loadFiles } from './files.js';
 import { readManifest } from './manifest.js';
 import { createRun } from './run.js';
@@ -76,6 +77,7 @@ async function sync() {
   }
   const wanted = new Map(found.filter(({ name }) => isPluginOn(name)).map((plugin) => [plugin.name, plugin]));
   for (const [name, state] of started) if (!wanted.has(name)) stop(name, state);
+  await endToolsOf((name) => !isPluginOn(name) || (started.has(name) && !wanted.has(name)));
   for (const [name, plugin] of wanted) {
     const before = started.get(name);
     if (before?.stamp !== plugin.stamp) start(plugin, before);

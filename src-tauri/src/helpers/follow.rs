@@ -4,7 +4,7 @@ use std::io::{self, BufRead, BufReader, Seek, SeekFrom};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 use std::thread;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use serde::Serialize;
 
@@ -12,6 +12,9 @@ use super::files::{is_alive, Files};
 use crate::herdr::Error;
 
 const POLL: Duration = Duration::from_millis(50);
+// Shortly after it was opened or wrote something, when somebody is likely to wait for more.
+const QUICK_POLL: Duration = Duration::from_millis(10);
+const QUICK_FOR: Duration = Duration::from_secs(2);
 const STARTED: &str = "#start ";
 const BATCH_LINES: usize = 500;
 const BATCH_BYTES: u64 = 1 << 20;
@@ -113,10 +116,16 @@ pub fn follow(
         is_caught_up: false,
         tell,
     };
+    let mut heard_at = Instant::now();
     while !stop.load(Ordering::Relaxed) && !files.are_removed() {
         // Asked before reading, so the last words of a helper come before its end.
         let is_running = follower.process.is_some_and(is_alive);
-        if !matches!(follower.read()?, Batch::Last) {
+        let position = follower.position;
+        let batch = follower.read()?;
+        if follower.position != position {
+            heard_at = Instant::now();
+        }
+        if !matches!(batch, Batch::Last) {
             continue;
         }
         if follower.is_known {
@@ -126,7 +135,8 @@ pub fn follow(
             follower.is_known = true;
             continue;
         }
-        thread::sleep(POLL);
+        let is_quick = heard_at.elapsed() < QUICK_FOR;
+        thread::sleep(if is_quick { QUICK_POLL } else { POLL });
     }
     Ok(())
 }
