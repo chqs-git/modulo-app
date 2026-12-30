@@ -46,8 +46,6 @@ export async function placeUnplaced(space, address) {
 
 const webPane = (url) => ({ type: 'web', options: { url } });
 
-export const turnIntoWebPane = (pane) => editAndSelect('replace_pane', { pane, with: webPane('') });
-
 // `place` is a side of the pane that is shown, or `tab`.
 export async function openPane(pane, place = 'right', { space, pane: target } = current()) {
   if (target && place !== 'tab') return editAndSelect('split_pane', { target: target.id, side: place, pane });

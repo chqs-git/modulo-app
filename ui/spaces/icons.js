@@ -18,4 +18,6 @@ export const spaceIcon = (space) => chosenOr(space.icon, 'folder');
 
 export const agentIcon = (name) => chosenOr(name, 'bot');
 
+export const splitIcon = (name) => chosenOr(name, 'puzzle');
+
 export const terminalIcon = fileOf('terminal');

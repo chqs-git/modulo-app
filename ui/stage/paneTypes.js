@@ -8,11 +8,14 @@ const standIns = new Map();
 
 export const paneTypeOf = (pane) => types.get(pane.type);
 
+export const splittableTypes = () => [...types.values()].filter(({ split }) => split);
+
 export function registerPaneType(definition) {
-  const { type, title, open } = definition;
+  const { type, title, open, split } = definition;
   check(!types.has(type), `there is already a pane type “${type}”`);
   check(typeof type === 'string' && type, 'a pane type needs a “type”');
   check(typeof title === 'function' && typeof open === 'function', `the pane type “${type}” needs the functions “title” and “open”`);
+  check(split === undefined || (typeof split?.label === 'string' && split.label), `the “split” of the pane type “${type}” needs a “label”`);
   types.set(type, definition);
   standIns.delete(type);
 }

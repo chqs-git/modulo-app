@@ -15,7 +15,6 @@
 .choice { display: block; width: 100%; padding: var(--space-xs) var(--space-s); border-radius: var(--radius); }
 .choice:hover { background: var(--row-hover); }
 .choice.danger { color: var(--bad); }
-.choice.info { color: var(--info); }
 
 .grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-xs); }
 .grid:not(:last-child) { margin-bottom: var(--space-xs); }
@@ -30,3 +29,28 @@
 .tile:hover { background: var(--row-selected); }
 
 .tile:hover .icon, .tile:focus-visible .icon { background: var(--accent); }
+
+/* Half a tile more than fits, to show that the rest scrolls. */
+.bar {
+  display: flex;
+  gap: var(--space-xs);
+  max-width: min(6.5 * var(--bar-tile-size) + 6 * var(--space-xs), 100vw - var(--space-l));
+  overflow-x: auto;
+}
+.bar .tile {
+  flex: none;
+  align-content: center;
+  gap: var(--space-s);
+  width: var(--bar-tile-size);
+  height: var(--bar-tile-size);
+  padding: var(--space-xs);
+  font: var(--font-large);
+}
+.bar .tile:not(:focus) { background: var(--sidebar); }
+.bar .tile:focus { background: var(--row-selected); }
+.bar .tile:focus .icon { background: var(--accent); }
+.bar .tile:not(:focus) .icon { background: var(--text-faint); }
+.bar .icon { width: var(--bar-icon-size); height: var(--bar-icon-size); }
+.bar .name { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Or it would shrink when opened near the right edge, before it is moved into view. */
+#menu:has(.bar) { width: max-content; }

@@ -1,14 +1,16 @@
-import { closeAndFocus, movePane, movePaneToNewTab, openBeside, splitPane, turnIntoWebPane } from '../spaces/actions.js';
+import { closeAndFocus, movePane, movePaneToNewTab, openBeside } from '../spaces/actions.js';
 import { panesIn, panesOfSpace } from '../spaces/layout.js';
 import { paneTitle } from '../stage/paneTypes.js';
 import { givenName, renameTerminal, terminalTitle } from '../terminals/model.js';
 import { closeItem } from './closeItem.js';
 import { editText } from './rename.js';
+import { splitBar } from './splitBar.js';
 import { moveToSpaceItem } from './tabMenu.js';
 
 const SIDES = ['left', 'right', 'up', 'down'];
 
-const sideGrid = (verb, act) => ({ grid: SIDES.map((side) => ({ label: `${verb} ${side}`, icon: side, act: () => act(side) })) });
+// `choice` is what a side does: an `act`, or the `items` to show next.
+const sideGrid = (verb, choice) => ({ grid: SIDES.map((side) => ({ label: `${verb} ${side}`, icon: side, ...choice(side) })) });
 
 export function renamePane({ options: { terminal } }, key) {
   editText(key, givenName(terminal), 'Name', (name) => renameTerminal(terminal, name));
@@ -25,7 +27,7 @@ function moveItem(space, tab, pane) {
       !isAlone && { label: 'To a new tab', act: () => movePaneToNewTab(pane.id, space.id) },
       ...others.map((other) => ({
         label: `Beside ${paneTitle(other)}…`,
-        items: [sideGrid('Move', (side) => movePane(pane.id, other.id, side))],
+        items: [sideGrid('Move', (side) => ({ act: () => movePane(pane.id, other.id, side) }))],
       })),
     ],
   };
@@ -33,14 +35,10 @@ function moveItem(space, tab, pane) {
 
 export const closePaneItem = (pane) => closeItem('Close pane', [pane], () => closeAndFocus('close_pane', { pane: pane.id }));
 
-const turnIntoWebItem = (pane) => (
-  { ...closeItem('Turn into a web pane', [pane], () => turnIntoWebPane(pane.id)), tone: 'info' });
-
 export function paneMenu(space, pane) {
   const tab = space.tabs.find(({ layout }) => panesIn(layout).some(({ id }) => id === pane.id));
   return [
-    sideGrid('Split', (side) => splitPane(space, pane.id, side)),
-    pane.type !== 'web' && turnIntoWebItem(pane),
+    sideGrid('Split', (side) => ({ items: [splitBar(space, pane, side)] })),
     renameItem(pane),
     moveItem(space, tab, pane),
     moveToSpaceItem(space, tab),

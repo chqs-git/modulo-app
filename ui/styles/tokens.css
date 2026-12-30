@@ -50,6 +50,7 @@
   --ansi-bright-white: #ebece7;
 
   --font-shell: 13px/1.5 system-ui, sans-serif;
+  --font-large: 15px/1.5 system-ui, sans-serif;
   --font-small: 11px/1.5 system-ui, sans-serif;
   --font-code: 12px/1.5 'JetBrains Mono', ui-monospace, monospace;
 
@@ -68,6 +69,8 @@
   --menu-width: 180px;
   --dialog-width: 480px;
   --tile-height: 40px;
+  --bar-tile-size: 104px;
+  --bar-icon-size: 36px;
   --icon-size: 20px;
   --row-icon-size: 16px;
   --dot-size: 7px;

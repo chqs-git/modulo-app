@@ -2,9 +2,19 @@ import { coverMoved, coverStage } from '../lib/cover.js';
 import { $, el } from '../lib/dom.js';
 import { icon } from '../lib/icon.js';
 
+const STEPS = { ArrowLeft: -1, ArrowRight: 1 };
+
 let close = () => {};
 
-function position(menu, left, top) {
+const cornerAt = (left, top) => () => ({ left, top });
+
+const centreOf = (element) => (menu) => {
+  const { left, top, width, height } = element.getBoundingClientRect();
+  return { left: left + (width - menu.offsetWidth) / 2, top: top + (height - menu.offsetHeight) / 2 };
+};
+
+function position(menu, place) {
+  const { left, top } = place(menu);
   menu.style.left = `${Math.max(0, Math.min(left, innerWidth - menu.offsetWidth))}px`;
   menu.style.top = `${Math.max(0, Math.min(top, innerHeight - menu.offsetHeight))}px`;
 }
@@ -14,15 +24,19 @@ export const closeMenu = () => close();
 export function openMenu(event, items) {
   event.preventDefault();
   event.stopPropagation();
-  close();
   // A click made with the keyboard has no position.
   const under = event.currentTarget.getBoundingClientRect();
-  const left = event.clientX || under.left;
-  const top = event.clientY || under.bottom;
+  open(items, cornerAt(event.clientX || under.left, event.clientY || under.bottom));
+}
+
+export const openMenuOver = (element, items) => open(items, centreOf(element));
+
+function open(items, place) {
+  close();
   const cameFrom = document.activeElement;
   $('#menu').showPopover();
   watchForClosing(cameFrom, coverStage($('#menu')));
-  show(items, left, top);
+  show(items, place);
 }
 
 // Not the browser's own light dismiss: on macOS, releasing the right button that opened a menu closes it.
@@ -61,15 +75,50 @@ function grid({ grid: items, wide }, choose) {
   }, icon(item.icon))));
 }
 
-function show(items, left, top) {
+function stepInBar(step) {
+  const tiles = [...$('#menu').querySelectorAll('.bar .tile')];
+  const focused = tiles.indexOf(document.activeElement);
+  const next = focused < 0 && step < 0 ? tiles.length - 1 : (focused + step + tiles.length) % tiles.length;
+  tiles[next]?.focus();
+}
+
+function onMenuKey(event) {
+  const step = STEPS[event.key];
+  // An Enter still held from opening the menu would choose its first tile.
+  const isHeldEnter = event.key === 'Enter' && event.repeat;
+  if (step) stepInBar(step);
+  if (step || isHeldEnter) event.preventDefault();
+}
+
+function bar({ bar: items }, choose) {
+  return el('div', { className: 'bar' }, ...items.map((item) => {
+    const tile = el('button', {
+      type: 'button',
+      className: 'tile',
+      title: item.label,
+      onclick: () => choose(item),
+      // Scrolling under a resting mouse also counts as a move, by nothing.
+      onpointermove: ({ movementX, movementY }) => { if (movementX || movementY) tile.focus({ preventScroll: true }); },
+    }, icon(item.icon), el('span', { className: 'name', textContent: item.label }));
+    return tile;
+  }));
+}
+
+function draw(item, choose) {
+  if (item.bar) return bar(item, choose);
+  return item.grid ? grid(item, choose) : row(item, choose);
+}
+
+function show(items, place) {
   const menu = $('#menu');
   const choose = ({ act, items: next }) => {
-    if (next) return show(next, left, top);
+    if (next) return show(next, place);
     close();
     return act();
   };
-  menu.replaceChildren(...items.filter(Boolean).map((item) => (item.grid ? grid(item, choose) : row(item, choose))));
-  position(menu, left, top);
+  menu.onkeydown = onMenuKey;
+  menu.replaceChildren(...items.filter(Boolean).map((item) => draw(item, choose)));
+  position(menu, place);
   coverMoved();
-  menu.focus();
+  (menu.querySelector('.bar .tile') ?? menu).focus();
 }
