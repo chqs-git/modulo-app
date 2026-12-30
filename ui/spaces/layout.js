@@ -7,7 +7,7 @@ export const panesOfSpace = (space) => space.tabs.flatMap((tab) => panesIn(tab.l
 
 export const paneIds = (panes) => panes.map((pane) => pane.id);
 
-const firstTerminal = (space) => panesOfSpace(space).find(({ type }) => type === 'terminal')?.options.terminal;
+export const firstTerminal = (space) => panesOfSpace(space).find(({ type }) => type === 'terminal')?.options.terminal;
 
 export function spaceFolder(space) {
   const terminal = firstTerminal(space);
