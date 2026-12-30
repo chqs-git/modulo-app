@@ -6,6 +6,7 @@ import { redraw } from '../lib/redraw.js';
 import { closeAndFocus, openPane, updatePane } from '../spaces/actions.js';
 import { selectPane } from '../spaces/selection.js';
 import { registerPaneType, removePaneType } from '../stage/paneTypes.js';
+import { connectHelper } from './helpers.js';
 import { API_VERSION } from './manifest.js';
 
 function refresh() {
@@ -40,6 +41,12 @@ export function pluginApi(run) {
         checkRunning();
         addCommand({ id, title, keywords, run: run.guard(() => act()) });
         run.whenOver(() => removeCommand(id));
+      },
+    },
+    helpers: {
+      connect(pane, listeners = {}) {
+        checkRunning();
+        return connectHelper(run, pane, listeners);
       },
     },
     refresh,

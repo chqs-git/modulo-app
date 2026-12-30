@@ -4,7 +4,8 @@ import { newsBetween, snapshotOfStatus } from '../ui/attention/change.js';
 import { API_VERSION, checkManifest, readManifest } from '../ui/plugins/manifest.js';
 
 const invoked = [];
-globalThis.window = { __TAURI__: { core: { invoke: async (name, fields) => { invoked.push({ name, fields }); } }, path: {} } };
+let answer = () => undefined;
+globalThis.window = { __TAURI__: { core: { Channel: class {}, invoke: async (name, fields) => { invoked.push({ name, fields }); return answer(name, fields); } }, path: {} } };
 globalThis.localStorage = { getItem: () => null, setItem() {} };
 globalThis.requestAnimationFrame = () => {};
 globalThis.document = { createElement: (tag) => ({ tag, append() {}, replaceChildren(...children) { this.children = children; }, replaceWith(next) { this.replacedBy = next; } }), querySelector: () => ({}) };
@@ -296,4 +297,124 @@ test('news is told once, also when a plugin fails while it is asked', () => {
   testApi.refresh();
   assert.deepEqual(run.problems, ['oops']);
   assert.equal(invoked.filter(({ name }) => name === 'notify_in_background').length, 1);
+});
+
+test('a helper is heard in order, and asked one thing at a time', async () => {
+  const run = Object.assign(newRun('chat'), { helper: 'bin/helper' });
+  const heard = [];
+  invoked.length = 0;
+  answer = (name) => (name === 'helper_connect' ? 4 : undefined);
+  const helper = pluginApi(run).helpers.connect('p1', {
+    after: 7,
+    onMessage: ({ n }, position) => heard.push(`${n} at ${position}`),
+    onCaughtUp: (isRunning) => heard.push(`caught up ${isRunning}`),
+    onExit: () => heard.push('exit'),
+  });
+  const { heard: channel, after } = invoked[0].fields;
+  assert.equal(after, 7);
+
+  channel.onmessage({ type: 'lines', lines: [{ text: '{"n":1}', position: 8 }, { text: 'oops', position: 13 }, { text: '{"n":2}', position: 21 }] });
+  channel.onmessage({ type: 'caughtUp', isRunning: true });
+  channel.onmessage({ type: 'exited' });
+  assert.deepEqual(heard, ['1 at 8', '2 at 21', 'caught up true', 'exit']);
+  assert.match(run.logged[0], /not JSON: oops/);
+
+  helper.start({ args: ['--resume'], folder: '/work' });
+  helper.send({ text: 'a\nb' });
+  await helper.send(2);
+  assert.deepEqual(invoked.slice(1).map(({ name, fields }) => [name, fields]), [
+    ['helper_start', { pane: 'p1', plugin: 'chat', program: 'bin/helper', args: ['--resume'], folder: '/work' }],
+    ['helper_send', { pane: 'p1', line: '{"text":"a\\nb"}' }],
+    ['helper_send', { pane: 'p1', line: '2' }],
+  ]);
+
+  run.end();
+  channel.onmessage({ type: 'exited' });
+  await new Promise(setImmediate);
+  assert.equal(heard.length, 4);
+  assert.deepEqual(invoked.at(-1), { name: 'helper_disconnect', fields: { connection: 4 } });
+  answer = () => undefined;
+});
+
+test('a message that cannot be sent rejects, and the next one still goes', async () => {
+  const run = Object.assign(newRun('chat'), { helper: 'bin/helper' });
+  const helper = pluginApi(run).helpers.connect('p1');
+  answer = (name) => { if (name === 'helper_send') throw { kind: 'not_running', message: 'not running' }; };
+  await assert.rejects(helper.send(1), /not running/);
+  answer = () => undefined;
+  await helper.send(2);
+  assert.throws(() => pluginApi(newRun('bare')).helpers.connect('p1'), /no “helper”/);
+});
+
+test('a listener that throws turns the plugin off', () => {
+  const run = Object.assign(newRun('chat'), { helper: 'bin/helper' });
+  invoked.length = 0;
+  pluginApi(run).helpers.connect('p1', { onMessage: fail });
+  invoked[0].fields.heard.onmessage({ type: 'lines', lines: [{ text: '1', position: 2 }, { text: '2', position: 4 }] });
+  return new Promise(setImmediate).then(() => assert.deepEqual(run.problems, ['oops']));
+});
+
+const helperOf = (listeners) => pluginApi(Object.assign(newRun('chat'), { helper: 'bin/helper' })).helpers.connect('p1', listeners);
+const asked = () => invoked.map(({ name }) => name.replace('helper_', ''));
+
+test('stop takes back a waiting start, and the next start waits for it', async () => {
+  invoked.length = 0;
+  let endSend;
+  let endStop;
+  answer = (name) => {
+    if (name === 'helper_send') return new Promise((resolve, reject) => { endSend = reject; });
+    if (name === 'helper_stop') return new Promise((resolve) => { endStop = resolve; });
+    return undefined;
+  };
+  const helper = helperOf();
+  const stuck = helper.send(1).catch(({ message }) => message);
+  const takenBack = helper.start();
+  await new Promise(setImmediate);
+  const stopped = helper.stop();
+  const next = helper.start();
+  await new Promise(setImmediate);
+  assert.deepEqual(asked(), ['connect', 'send', 'stop']);
+  endSend({ message: 'gone' });
+  assert.equal(await stuck, 'gone');
+  await new Promise(setImmediate);
+  assert.deepEqual(asked(), ['connect', 'send', 'stop']);
+  endStop();
+  await Promise.all([takenBack, stopped, next]);
+  assert.deepEqual(asked(), ['connect', 'send', 'stop', 'start']);
+  answer = () => undefined;
+});
+
+test('stop waits for a start that is under way', async () => {
+  invoked.length = 0;
+  let endStart;
+  answer = (name) => (name === 'helper_start' ? new Promise((resolve) => { endStart = resolve; }) : undefined);
+  const helper = helperOf();
+  const started = helper.start();
+  await new Promise(setImmediate);
+  const stopped = helper.stop();
+  await new Promise(setImmediate);
+  assert.deepEqual(asked(), ['connect', 'start']);
+  endStart();
+  await Promise.all([started, stopped]);
+  assert.deepEqual(asked(), ['connect', 'start', 'stop']);
+  answer = () => undefined;
+});
+
+test('a connection that fails is tried again, before anything is sent', async () => {
+  invoked.length = 0;
+  answer = () => { if (invoked.length === 1) throw { kind: 'disconnected', message: 'lost' }; };
+  await helperOf().start();
+  assert.deepEqual(asked(), ['connect', 'connect', 'start']);
+
+  answer = () => { throw { kind: 'closed', message: 'this pane is closed' }; };
+  await assert.rejects(helperOf().start(), /closed/);
+  answer = () => undefined;
+});
+
+test('a log that cannot be read turns the plugin off', () => {
+  const run = Object.assign(newRun('chat'), { helper: 'bin/helper' });
+  invoked.length = 0;
+  pluginApi(run).helpers.connect('p1');
+  invoked[0].fields.heard.onmessage({ type: 'failed', message: 'no log' });
+  assert.deepEqual(run.problems, ['no log']);
 });

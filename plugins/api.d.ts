@@ -23,7 +23,7 @@ export interface Manifest {
   /** A JavaScript module that exports `activate`. */
   script: string;
   css?: string;
-  /** A program that runs in the background. */
+  /** A program that goes on when the app is closed, like `bin/helper`. It must be executable. See `Helper`. */
   helper?: string;
 }
 
@@ -51,8 +51,49 @@ export interface Modulo {
     /** Adds a command to the palette. Throws when the id is taken. */
     register(command: Command): void;
   };
+  helpers: {
+    /** Listens to the helper of a pane, which may be running already. Only `start` starts one.
+     * Throws when `plugin.json` has no `helper`. */
+    connect<Message = unknown>(paneId: string, listeners: HelperListeners<Message>): Helper;
+  };
   /** Call this when a title, an icon or a status has changed. */
   refresh(): void;
+}
+
+/**
+ * The helper of one pane. It runs in a terminal of its own that is not shown, until it ends by itself or
+ * its pane is closed, which hangs up on it (SIGHUP). The app quitting does not end it.
+ *
+ * It reads messages from stdin, which never ends, and writes them to stdout, both as one line of JSON
+ * each. Flush after every line. All it wrote is kept until the pane is closed. Its stderr is the
+ * terminal: `hc read modulo-helper-<pane id>` shows it.
+ */
+export interface Helper {
+  /** Does nothing when it is running. */
+  start(options?: HelperStart): Promise<void>;
+  /** Sends anything that JSON can hold. Messages keep their order. Rejects when the helper is not running or closed its input. */
+  send(message: unknown): Promise<void>;
+  /** Also takes back a `start` that is still waiting. A `start` after it runs a new one. */
+  stop(): Promise<void>;
+  /** Stops listening and leaves the helper running. Happens by itself when the pane is closed or the plugin ends. */
+  disconnect(): void;
+}
+
+export interface HelperStart {
+  args?: string[];
+  /** Where it runs. The home folder when left out. */
+  folder?: string;
+}
+
+export interface HelperListeners<Message = unknown> {
+  /** Continue after this `position`. Everything is replayed when left out. */
+  after?: number;
+  /** Lines that are not JSON go to the plugin's log instead. */
+  onMessage?(message: Message, position: number): void;
+  /** Called once, after what was missed. Call `start` here when it is not running and should be. */
+  onCaughtUp?(isRunning: boolean): void;
+  /** The helper ended. Call `start` here to run it again. Not called when the pane is closed. */
+  onExit?(): void;
 }
 
 export interface NewPane {

@@ -13,6 +13,7 @@ export function createRun(name, { log, whenFailed }) {
 
   const run = {
     name,
+    log,
     paneTypes: new Set(),
     isOver: () => isOver,
     whenOver(act) {
