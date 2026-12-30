@@ -34,13 +34,15 @@
     }
   }
 
+  const asksForPassword = () => document.querySelector('input[type=password i]');
+
   let last = '';
   let scheduled = false;
 
   // False when the page may not be used.
   function report() {
     scheduled = false;
-    if (document.querySelector('input[type=password i]')) {
+    if (asksForPassword()) {
       tell('refused');
       return false;
     }
@@ -56,12 +58,21 @@
     scheduled = true;
   }
 
+  // At once, since a plugin's frame can start over before the next report.
+  function typed() {
+    if (!asksForPassword()) tell('values', { values: typedValues() });
+    changed();
+  }
+
   function begin(values) {
     if (values) fill(values);
     report();
-    for (const type of ['input', 'change', 'reset']) addEventListener(type, changed);
+    for (const type of ['input', 'change']) addEventListener(type, typed);
+    addEventListener('reset', changed);
     const options = { subtree: true, childList: true, characterData: true, attributeFilter: ['type'] };
     new MutationObserver(changed).observe(document, options);
+    const root = document.documentElement;
+    new ResizeObserver(() => tell('height', { height: root.offsetHeight })).observe(root);
   }
 
   const methodOf = ({ target, submitter }) => submitter?.getAttribute('formmethod') ?? target.getAttribute('method');

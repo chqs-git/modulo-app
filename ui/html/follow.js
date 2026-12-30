@@ -5,6 +5,7 @@ import { closeMenu } from '../menus/menu.js';
 import { leaveEditing } from '../menus/rename.js';
 import { showPane } from '../spaces/selection.js';
 import { checkFocus, guardFocus, holdsFocus } from './focusGuard.js';
+import { findGivenFrame } from './givenFrames.js';
 import { findHtmlView } from './views.js';
 
 const reactions = {
@@ -15,7 +16,7 @@ const reactions = {
     closeMenu();
     closeDialog();
     leaveEditing();
-    showPane(id);
+    if (id) showPane(id);
     dropNextFocus();
     view.frame.focus();
   },
@@ -27,7 +28,7 @@ const reactions = {
 export function followHtmlPanes() {
   guardFocus();
   addEventListener('message', ({ source, data }) => {
-    const found = findHtmlView(source);
+    const found = findHtmlView(source) ?? findGivenFrame(source);
     if (!found) return;
     const { id, view } = found;
     if (Object.hasOwn(reactions, data.type)) reactions[data.type](id, view);

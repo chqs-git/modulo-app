@@ -4,20 +4,14 @@ import { el } from '../lib/dom.js';
 import { redraw } from '../lib/redraw.js';
 import { invoke } from '../lib/tauri.js';
 import { isConnected } from '../terminals/model.js';
-import { grantFocus } from './focusGuard.js';
+import { sandboxedFrame, tellFrame } from './sandbox.js';
 
 const REFUSED = 'This page asks for a password. What is typed in an HTML pane is saved to disk, so it is not shown.';
 const SUBMITTED = 'Submitted';
 
 // A frame starts over whenever it moves in the page, so it floats over its pane's `slot` instead.
 export function createHtmlView(id, slot) {
-  const frame = el('iframe', { title: 'HTML page' });
-  // Only the app can call this one.
-  frame.focus = () => {
-    grantFocus(frame);
-    HTMLElement.prototype.focus.call(frame);
-  };
-  frame.setAttribute('sandbox', 'allow-scripts allow-forms');
+  const frame = sandboxedFrame('HTML page');
   const notice = el('div', { className: 'notice', hidden: true, role: 'status' });
   const element = el('div', { className: 'html-view' }, frame, notice);
   slot.classList.add('html-slot');
@@ -27,8 +21,7 @@ export function createHtmlView(id, slot) {
   let problem = '';
   let saving = Promise.resolve();
 
-  // Its sandbox leaves it without an origin to name.
-  const tell = (type, fields) => frame.contentWindow.postMessage({ type, ...fields }, '*');
+  const tell = (type, fields) => tellFrame(frame, type, fields);
 
   function showNotice() {
     const text = (page.refused && REFUSED) || problem || (page.submitted && SUBMITTED) || '';

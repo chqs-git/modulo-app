@@ -1,5 +1,6 @@
 import { notifyChanges } from '../attention/notify.js';
 import { addCommand, removeCommand } from '../commands/run.js';
+import { openGivenFrame } from '../html/givenFrames.js';
 import { listenToFailures } from '../lib/attempt.js';
 import { check } from '../lib/check.js';
 import { redraw } from '../lib/redraw.js';
@@ -14,7 +15,7 @@ function refresh() {
   redraw();
 }
 
-// What a plugin is given. `plugins/api.d.ts` describes it, and changes with it.
+// What a plugin is given. A change here also updates `api.d.ts`, `GUIDE.md` and `template/` in `plugins/`.
 export function pluginApi(run) {
   const checkRunning = () => check(!run.isOver(), `the plugin “${run.name}” is no longer running`);
   run.whenOver(refresh);
@@ -47,6 +48,20 @@ export function pluginApi(run) {
       connect(pane, listeners = {}) {
         checkRunning();
         return connectHelper(run, pane, listeners);
+      },
+    },
+    frames: {
+      open({ html, title, onSubmit }) {
+        checkRunning();
+        const frame = openGivenFrame({ html, title, onSubmit: onSubmit && run.guard(onSubmit) });
+        const forget = run.whenOver(frame.close);
+        return {
+          element: frame.element,
+          close() {
+            forget();
+            frame.close();
+          },
+        };
       },
     },
     currentFolder,

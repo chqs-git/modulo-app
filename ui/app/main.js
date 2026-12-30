@@ -3,6 +3,7 @@ import { notifyChanges } from '../attention/notify.js';
 import { listenToCommands, setMenu } from '../commands/listen.js';
 import { followConfig, restoreConfig } from '../config/follow.js';
 import { followHtmlPanes } from '../html/follow.js';
+import { restyleGivenFrames } from '../html/givenFrames.js';
 import { htmlPaneType } from '../html/paneType.js';
 import { openHtmlView, reloadHtmlPanes, syncHtmlPanes } from '../html/views.js';
 import { clearAlert, showAlert } from '../lib/alert.js';
@@ -79,6 +80,7 @@ followBranches();
 followConfig(() => {
   setMenu();
   restyleViews();
+  restyleGivenFrames();
   redraw();
 }).then(followPlugins);
 followWebPanes();
