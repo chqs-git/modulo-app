@@ -91,6 +91,10 @@
 
   addEventListener('pointerdown', () => tell('pressed'), true);
   addEventListener('keydown', () => tell('typed'), true);
+  addEventListener('keydown', ({ key, keyCode, isComposing, defaultPrevented }) => {
+    // WebKit gives the Escape that ends a composition the key code 229.
+    if (key === 'Escape' && !isComposing && keyCode !== 229 && !defaultPrevented) tell('escaped');
+  });
   addEventListener('blur', () => tell('left'));
 
   function dress({ tokens, scheme }) {

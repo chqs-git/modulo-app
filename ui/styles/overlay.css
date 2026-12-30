@@ -1,0 +1,16 @@
+.modulo-overlay {
+  position: fixed;
+  inset: 12vh 15vw;
+  width: auto;
+  height: auto;
+  margin: 0;
+  overflow: auto;
+  border: var(--line) solid var(--divider);
+  border-radius: var(--radius);
+  outline: none;
+  background: var(--stage);
+  color: var(--text);
+}
+.modulo-overlay::backdrop { background: var(--sidebar); opacity: 0.75; }
+/* A given frame has the height of its page written on it. */
+.given-frame.modulo-overlay { height: auto !important; max-height: none; }

@@ -57,6 +57,12 @@ export interface Modulo {
     /** Shows a dialog over the whole window, in place of one that is open. */
     open(dialog: NewDialog): Dialog;
   };
+  /** Not in an older modulo, so check that it is there. */
+  overlays?: {
+    /** Shows an element of a pane large, over the whole window, in place of one that is open. It is not moved in the
+     * page, so a frame in it goes on. Throws when the element is not in the page, or is in a dialog. */
+    open(overlay: NewOverlay): Overlay;
+  };
   commands: {
     /** Adds a command to the palette. Throws when the id is taken. */
     register(command: Command): void;
@@ -190,6 +196,17 @@ export interface NewDialog {
 }
 
 export interface Dialog {
+  /** Does nothing when it is closed already. */
+  close(): void;
+}
+
+export interface NewOverlay {
+  element: HTMLElement;
+  /** It was closed, by the user, by `close`, or because something else took its place. */
+  onClose?(): void;
+}
+
+export interface Overlay {
   /** Does nothing when it is closed already. */
   close(): void;
 }

@@ -5,6 +5,7 @@ import { showAlert } from '../lib/alert.js';
 import { check } from '../lib/check.js';
 import { closeDialog } from '../lib/dialog.js';
 import { $ } from '../lib/dom.js';
+import { closeOverlay } from '../lib/overlay.js';
 import { closeMenu, openMenuOver } from '../menus/menu.js';
 import { finishEditing } from '../menus/rename.js';
 import { closePaneItem, renamePane } from '../menus/paneMenu.js';
@@ -103,6 +104,7 @@ export async function runCommand(id) {
   await finishEditing();
   closeMenu();
   closeDialog();
+  closeOverlay();
   return actions[id](current());
 }
 

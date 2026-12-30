@@ -40,7 +40,7 @@ for (const { name, command, paneType } of [
 
 const VERSION_1 = [
   'version', 'panes', 'panes.register', 'panes.open', 'panes.update', 'panes.focus', 'panes.close', 'commands',
-  'commands.register', 'tools', 'tools.register', 'dialogs', 'dialogs.open', 'helpers', 'helpers.connect', 'frames', 'frames.open', 'currentFolder', 'refresh',
+  'commands.register', 'tools', 'tools.register', 'dialogs', 'dialogs.open', 'overlays', 'overlays.open', 'helpers', 'helpers.connect', 'frames', 'frames.open', 'currentFolder', 'refresh',
 ];
 
 test('everything in version 1 of the API is still there', () => {

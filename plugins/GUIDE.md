@@ -29,7 +29,7 @@ It can:
 - add kinds of pane, and draw anything in them with plain HTML, CSS and JavaScript
 - add tools: an icon that opens a panel on the right, beside the panes
 - add commands to the palette (Cmd+K)
-- show a dialog
+- show a dialog, or a part of a pane large over the whole window
 - open, update, focus and close panes, also web pages
 - show HTML it does not trust in a sandboxed frame
 - report a status, which drives the dots, notifications and the sidebar
@@ -243,6 +243,22 @@ dialog.close();
 `element` is put under the title, and grows up to 70% of the window. Escape and a click outside close it too, so keep what was
 typed. There is one dialog at a time: opening another closes it. Do not make your own with `<dialog>` or `position: fixed`:
 web pages are drawn over everything that the app does not know of.
+
+## `modulo.overlays.open(overlay)`
+
+Shows a part of a pane large, over the whole window, until the user presses Escape or clicks outside:
+
+```js
+if (modulo.overlays) {
+  const overlay = modulo.overlays.open({ element: drawing, onClose: () => button.focus() });
+  overlay.close();
+}
+```
+
+`element` must be an HTML element in the page, but not in a dialog. It stays where it is: a frame in it goes on, and it is
+back in its place when it closes. It gets the keyboard, and what had it before gets it back. Nothing behind it can be
+reached. Style how it looks when large with `:popover-open`. There is one at a time, it closes an open dialog, and a
+command of the app closes it.
 
 ## Commands
 
