@@ -120,8 +120,18 @@ export interface PaneType<Options extends object = object> {
   icon?(pane: Pane<Options>): string;
   /** Drives the dots, the alerts and the sidebar's Agents section. `null` when there is nothing to say. */
   status?(pane: Pane<Options>): Status | null;
+  /** Offers the type, beside Terminal and Web, when a pane is split from its menu. Not offered when left out. */
+  split?: SplitChoice<Options>;
   /** Called the first time the pane is shown. Its `options` are the ones saved, also after a restart. */
   open(pane: OpenPane<Options>): PaneView<Options> | void;
+}
+
+export interface SplitChoice<Options extends object = object> {
+  label: string;
+  /** A name from `ui/spaces/icons.js`. A puzzle piece when left out. */
+  icon?: string;
+  /** What the new pane starts with, asked when it is chosen. Nothing when left out. */
+  options?(): Partial<Options>;
 }
 
 export interface OpenPane<Options extends object = object> extends Pane<Options> {

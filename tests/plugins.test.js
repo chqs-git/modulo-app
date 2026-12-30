@@ -14,6 +14,7 @@ const { pluginApi } = await import('../ui/plugins/api.js');
 const { createRun } = await import('../ui/plugins/run.js');
 const { startPlugin } = await import('../ui/plugins/start.js');
 const { actions } = await import('../ui/commands/run.js');
+const { paneMenu } = await import('../ui/menus/paneMenu.js');
 const { layout } = await import('../ui/spaces/store.js');
 const { selectPane } = await import('../ui/spaces/selection.js');
 const { replaceTerminals } = await import('../ui/terminals/model.js');
@@ -104,6 +105,29 @@ test('a plugin adds a pane type and a command', async () => {
     { edit: { action: 'split_pane', target: 'p1', side: 'right', pane: { type: 'chat', options: {} } } });
   assert.throws(() => modulo.panes.register({ type: 'chat' }), /already a pane type/);
   assert.throws(() => modulo.commands.register({ id: 'tab.new' }), /already a command/);
+});
+
+test('splitting offers a terminal, a web page and the plugin panes that ask for it', async () => {
+  const pane = { id: 'p1', type: 'web', options: {} };
+  const space = { id: 's1', tabs: [{ id: 't1', layout: pane }] };
+  layout.spaces = [space];
+  const choices = () => paneMenu(space, pane)[0].grid.find(({ label }) => label === 'Split down').items[0].bar;
+  const run = newRun('notes');
+  const api = pluginApi(run);
+  const type = { title: () => 'Notes', open() {} };
+  api.panes.register({ ...type, type: 'quiet' });
+  api.panes.register({ ...type, type: 'notes', split: { label: 'Notes', options: () => ({ folder: '/work' }) } });
+  assert.throws(() => api.panes.register({ ...type, type: 'nameless', split: {} }), /needs a “label”/);
+  assert.deepEqual(choices().map(({ label }) => label), ['Terminal', 'Web', 'Notes']);
+
+  for (const [index, added] of [[1, { type: 'web', options: { url: '' } }], [2, { type: 'notes', options: { folder: '/work' } }]]) {
+    invoked.length = 0;
+    await choices()[index].act();
+    assert.deepEqual(invoked.find(({ name }) => name === 'spaces_edit').fields,
+      { edit: { action: 'split_pane', target: 'p1', side: 'down', pane: added } });
+  }
+  run.end();
+  assert.deepEqual(choices().map(({ label }) => label), ['Terminal', 'Web']);
 });
 
 test('the current folder is that of the focused terminal, or else of its space', () => {

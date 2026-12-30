@@ -4,16 +4,18 @@ import { editConfig } from '../config/follow.js';
 import { showAlert } from '../lib/alert.js';
 import { check } from '../lib/check.js';
 import { closeDialog } from '../lib/dialog.js';
-import { closeMenu } from '../menus/menu.js';
+import { $ } from '../lib/dom.js';
+import { closeMenu, openMenuOver } from '../menus/menu.js';
 import { finishEditing } from '../menus/rename.js';
 import { closePaneItem, renamePane } from '../menus/paneMenu.js';
 import { closeSpaceItem, renameSpace } from '../menus/spaceMenu.js';
+import { splitBar } from '../menus/splitBar.js';
 import { closeTabItem, renameTab } from '../menus/tabMenu.js';
 import { openPalette } from '../palette/palette.js';
 import { places } from '../palette/places.js';
 import { openPlugins } from '../plugins/settings.js';
 import { focusSidebar } from '../sidebar/keyboard.js';
-import { newSpace, newTab, openWebPage, splitPane } from '../spaces/actions.js';
+import { newSpace, newTab, openWebPage } from '../spaces/actions.js';
 import { panesIn } from '../spaces/layout.js';
 import { current, openSpace, openTab, selectPane } from '../spaces/selection.js';
 import { layout } from '../spaces/store.js';
@@ -30,7 +32,9 @@ const stepSpace = ({ space }, by) => step(layout.spaces, space, by, ({ id }) => 
 const stepTab = ({ space, tab }, by) => step(space?.tabs, tab, by, (next) => openTab(space, next));
 const stepPane = ({ tab, pane }, by) => step(tab && panesIn(tab.layout), pane, by, ({ id }) => selectPane(id));
 
-const split = ({ space, pane }, side) => pane && splitPane(space, pane.id, side);
+// A pane that was just added may not be drawn yet.
+const shownPane = ({ id }) => $(`[data-key="pane:${id}"]`) ?? $('#stage');
+const split = ({ space, pane }, side) => pane && openMenuOver(shownPane(pane), [splitBar(space, pane, side)]);
 
 const goInPage = ({ pane }, to) => {
   const view = openWebView(pane?.id);
