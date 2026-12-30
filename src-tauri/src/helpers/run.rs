@@ -21,9 +21,10 @@ const START_CHECK: Duration = Duration::from_millis(20);
 const START_LIMIT: Duration = Duration::from_secs(5);
 
 #[derive(Deserialize)]
-struct Helper {
+pub struct Helper {
     address: String,
-    pid: u32,
+    // Missing while herdr is still starting it.
+    pub pid: Option<u32>,
 }
 
 pub struct Launch {
@@ -101,7 +102,7 @@ pub fn stop(client: &Client, pane: &str) -> Result<(), Error> {
         let kill = json!({ "terminal": helper.address });
         if let Err(error) = client.call("terminal.kill", kill) {
             // It may just have ended by itself.
-            if is_alive(helper.pid) {
+            if helper.pid.is_none_or(is_alive) {
                 return Err(error);
             }
         }
@@ -132,8 +133,10 @@ pub fn clear_former(client: &Client, pane: &str) -> Result<(), Error> {
 
 // The process of a terminal that is still listed can have ended already.
 pub fn running(client: &Client, pane: &str) -> Result<Option<u32>, Error> {
-    let mut helpers = live(client, pane)?.into_iter().map(|helper| helper.pid);
-    Ok(helpers.find(|&process| is_alive(process)))
+    let mut processes = live(client, pane)?
+        .into_iter()
+        .filter_map(|helper| helper.pid);
+    Ok(processes.find(|&process| is_alive(process)))
 }
 
 fn remove(client: &Client, pane: &str) -> Result<(), Error> {

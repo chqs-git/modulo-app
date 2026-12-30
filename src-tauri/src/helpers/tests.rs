@@ -11,7 +11,7 @@ use serde_json::{json, Value};
 
 use super::files::Files;
 use super::follow::{follow, Heard, Line};
-use super::run::{prepare, running, send, start, stop, Launch};
+use super::run::{prepare, running, send, start, stop, Helper, Launch};
 use crate::herdr::testing::Session;
 use crate::herdr::{change_document, Client, Error};
 use crate::spaces::edit::Edit;
@@ -452,4 +452,12 @@ fn a_tool_has_a_helper_until_it_closes() {
     home.close();
 
     assert!(home.live().is_empty());
+}
+
+#[test]
+fn a_helper_that_herdr_is_still_starting_can_be_listed() {
+    let listed = json!([{ "address": "t1", "pid": null }, { "address": "t2", "pid": 7 }]);
+    let helpers: Vec<Helper> = serde_json::from_value(listed).unwrap();
+    assert_eq!(helpers[0].pid, None);
+    assert_eq!(helpers[1].pid, Some(7));
 }
