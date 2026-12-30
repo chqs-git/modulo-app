@@ -1,0 +1,12 @@
+Install and update plugins from GitHub, also while the app is closed.
+
+Usage: modulo plugin <command>
+
+  install <owner/repo>   install the repo's latest release, after asking (--yes: without)
+  update [name]          get the latest release of one plugin, or of all
+  list                   the plugins in ~/.modulo/plugins and where they came from
+  remove <name>          remove one. For a linked plugin, only the link
+
+Plugins are trusted code: they can do anything modulo can. Every download is checked against
+the release's checksum. After an update the old version is kept until the new one has started
+in the app, and comes back when that fails.

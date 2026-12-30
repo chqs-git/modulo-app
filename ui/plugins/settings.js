@@ -5,7 +5,8 @@ import { listPlugins, setPluginOn, whenPluginsChange } from './loader.js';
 
 const TRUST = 'Plugins are trusted code. Nothing holds them back: they can do anything modulo can, such as run '
   + 'programs and read or change your files. Only add the ones you trust.';
-const PLACES = 'Add a plugin by putting its folder, or a link to it, in ~/.modulo/plugins. Errors are written to ~/.modulo/logs.';
+const PLACES = 'Install a plugin from GitHub with “modulo plugin install owner/repo” in a terminal, or put its folder, or a link '
+  + 'to it, in ~/.modulo/plugins. Errors are written to ~/.modulo/logs.';
 
 function turn(name, isOn) {
   setPluginOn(name, isOn).catch((error) => {

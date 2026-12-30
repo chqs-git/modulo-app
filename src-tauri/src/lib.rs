@@ -67,6 +67,8 @@ fn build<R: Runtime>(builder: Builder<R>) -> tauri::Result<App<R>> {
             notification::notify_in_background,
             plugins::commands::plugins_list,
             plugins::commands::plugins_log,
+            plugins::commands::plugins_confirm,
+            plugins::commands::plugins_go_back,
             spaces::commands::spaces_read,
             spaces::commands::spaces_edit,
             spaces::commands::spaces_take_focus,

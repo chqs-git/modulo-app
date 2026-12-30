@@ -3,6 +3,7 @@ mod content;
 mod edit;
 mod look;
 mod place;
+pub mod plugins;
 mod target;
 #[cfg(test)]
 mod tests;
@@ -28,7 +29,11 @@ pub fn run(arguments: &[String]) -> ExitCode {
         client: Client::default(),
         caller: env::var("HC_TERMINAL_ID").ok(),
     };
-    match answer(&context, arguments) {
+    finish(answer(&context, arguments))
+}
+
+fn finish(answer: Result<String, Error>) -> ExitCode {
+    match answer {
         Ok(text) => {
             if !text.is_empty() {
                 println!("{text}");

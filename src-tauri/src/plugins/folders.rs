@@ -30,9 +30,10 @@ pub struct Plugin {
 
 impl Folders {
     pub fn of<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<Self> {
-        let own = app.path().home_dir()?.join(".modulo");
+        let home = app.path().home_dir()?;
+        let own = home.join(".modulo");
         Ok(Self {
-            installed: own.join("plugins"),
+            installed: installed_in(&home),
             logs: own.join("logs"),
             shipped: app
                 .path()
@@ -72,12 +73,16 @@ impl Folders {
     }
 }
 
+pub fn installed_in(home: &Path) -> PathBuf {
+    home.join(".modulo/plugins")
+}
+
 // Cannot lead out of the folder it is looked up in.
 pub fn is_plain(part: &str) -> bool {
     !part.is_empty() && !part.starts_with('.') && !part.contains(['/', '\\', '%'])
 }
 
-fn names_in(folder: &Path) -> Result<Vec<String>> {
+pub fn names_in(folder: &Path) -> Result<Vec<String>> {
     let entries = match fs::read_dir(folder) {
         Err(error) if error.kind() == ErrorKind::NotFound => return Ok(vec![]),
         entries => entries?,
@@ -93,15 +98,19 @@ fn names_in(folder: &Path) -> Result<Vec<String>> {
 
 fn read(parent: &Path, name: String, is_shipped: bool) -> Plugin {
     let folder = parent.join(&name);
-    let mut hasher = DefaultHasher::new();
-    hash_files(&folder, &mut hasher);
     Plugin {
         name,
         is_shipped,
-        stamp: format!("{:x}", hasher.finish()),
+        stamp: stamp_of(&folder),
         manifest: fs::read_to_string(folder.join("plugin.json")).ok(),
         folder: fs::canonicalize(&folder).unwrap_or(folder),
     }
+}
+
+pub fn stamp_of(folder: &Path) -> String {
+    let mut hasher = DefaultHasher::new();
+    hash_files(folder, &mut hasher);
+    format!("{:x}", hasher.finish())
 }
 
 // Linked folders inside a plugin are not looked through, since they can lead in circles.
