@@ -67,6 +67,14 @@ export function focusPaneBody({ id }) {
   if (shown) attempt(shown.definition, () => shown.view.focus?.());
 }
 
+// Whether the pane takes dropped files.
+export function dropOnPaneBody(id, paths) {
+  const shown = open.get(id);
+  if (!shown?.view.drop) return false;
+  attempt(shown.definition, () => shown.view.drop(paths));
+  return true;
+}
+
 export function restyleViews() {
   for (const { definition, view } of open.values()) attempt(definition, () => view.restyle?.());
 }

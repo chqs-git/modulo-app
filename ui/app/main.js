@@ -17,6 +17,7 @@ import { followBranches } from '../spaces/branches.js';
 import { FOCUS_WISH, followFocusWish } from '../spaces/focusWish.js';
 import { reload } from '../spaces/store.js';
 import { registerPaneType } from '../stage/paneTypes.js';
+import { followDrops } from '../stage/drops.js';
 import { restyleViews } from '../stage/paneViews.js';
 import { drawStage } from '../stage/stage.js';
 import { applyTerminalEvent, loseTerminals, replaceTerminals } from '../terminals/model.js';
@@ -82,5 +83,6 @@ followConfig(() => {
 }).then(followPlugins);
 followWebPanes();
 followHtmlPanes();
+followDrops();
 setInterval(redraw, REFRESH_TIMES_MS);
 invoke('herdr_watch', { updates }).catch(showAlert);

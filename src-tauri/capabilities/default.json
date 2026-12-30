@@ -2,6 +2,7 @@
   "identifier": "default",
   "webviews": ["main"],
   "permissions": [
+    "core:event:allow-listen",
     "core:path:allow-resolve-directory",
     "core:window:allow-start-dragging",
     "core:window:allow-internal-toggle-maximize"
