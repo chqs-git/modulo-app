@@ -1,6 +1,6 @@
 // One run of a plugin. Everything it adds is taken back when the run ends, and a reload is a new run.
 export function createRun(name, { log, whenFailed }) {
-  const endings = [];
+  const endings = new Set();
   let isOver = false;
 
   function takeBack(act, reason) {
@@ -16,15 +16,17 @@ export function createRun(name, { log, whenFailed }) {
     log,
     paneTypes: new Set(),
     isOver: () => isOver,
+    // Gives a function that takes `act` off the list again.
     whenOver(act) {
       if (isOver) takeBack(act);
-      else endings.push(act);
+      else endings.add(act);
+      return () => endings.delete(act);
     },
     // `reason` is shown in the panes it leaves behind.
     end(reason) {
       if (isOver) return;
       isOver = true;
-      for (const act of endings.reverse()) takeBack(act, reason);
+      for (const act of [...endings].reverse()) takeBack(act, reason);
     },
     fail(error) {
       if (isOver) return;

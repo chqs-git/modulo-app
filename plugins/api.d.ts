@@ -56,6 +56,11 @@ export interface Modulo {
      * Throws when `plugin.json` has no `helper`. */
     connect<Message = unknown>(paneId: string, listeners: HelperListeners<Message>): Helper;
   };
+  frames: {
+    /** Shows HTML that the plugin did not write itself, such as a model's reply. It has the app's look and
+     * may run scripts, but reaches neither the app nor the user's files. */
+    open(frame: NewFrame): Frame;
+  };
   /** Where the user is working: the folder of the focused terminal, or of the space when another pane is
    * focused. `null` when there is none, or when it is on another machine. */
   currentFolder(): string | null;
@@ -97,6 +102,24 @@ export interface HelperListeners<Message = unknown> {
   onCaughtUp?(isRunning: boolean): void;
   /** The helper ended. Call `start` here to run it again. Not called when the pane is closed. */
   onExit?(): void;
+}
+
+export interface NewFrame {
+  html: string;
+  /** Read out by screen readers. */
+  title?: string;
+  /** A form was submitted, with a button's `name` and `value` too. A name used more than once has a list.
+   * Not called when the page prevents it. */
+  onSubmit?(values: Record<string, string | string[]>): void;
+}
+
+export interface Frame {
+  /** Put it in the pane. It is as tall as its page, up to its `max-height`. The page starts over when
+   * this is moved, its tab is shown again, or anything in the tab's layout changes, like the size or number of
+   * its panes or its name. It gets back what was typed in its forms, and nothing else. */
+  readonly element: HTMLElement;
+  /** Takes it away for good. Happens by itself when the plugin ends, but not when the pane is closed. */
+  close(): void;
 }
 
 export interface NewPane {

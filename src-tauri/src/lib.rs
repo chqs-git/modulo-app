@@ -28,6 +28,7 @@ fn build<R: Runtime>(builder: Builder<R>) -> tauri::Result<App<R>> {
         .manage(Arc::new(Views::default()))
         .manage(web::Watching::default())
         .manage(helpers::commands::Followers::default())
+        .manage(html::given::GivenPages::default())
         .register_asynchronous_uri_scheme_protocol(html::frame::SCHEME, html::frame::serve)
         .on_menu_event(menu::on_pick)
         .on_page_load(|page, load| {
@@ -35,6 +36,7 @@ fn build<R: Runtime>(builder: Builder<R>) -> tauri::Result<App<R>> {
             if load.event() == PageLoadEvent::Started {
                 page.state::<Arc<Views>>().clear();
                 page.state::<helpers::commands::Followers>().clear();
+                page.state::<html::given::GivenPages>().clear();
             }
         })
         .invoke_handler(tauri::generate_handler![
@@ -59,6 +61,8 @@ fn build<R: Runtime>(builder: Builder<R>) -> tauri::Result<App<R>> {
             helpers::commands::helper_stop,
             html::commands::html_read,
             html::commands::html_report,
+            html::commands::html_give,
+            html::commands::html_take_back,
             menu::menu_set,
             notification::notify_in_background,
             plugins::commands::plugins_list,

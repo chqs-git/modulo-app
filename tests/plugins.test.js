@@ -11,6 +11,7 @@ globalThis.requestAnimationFrame = () => {};
 globalThis.document = { createElement: (tag) => ({ tag, append() {}, replaceChildren(...children) { this.children = children; }, replaceWith(next) { this.replacedBy = next; } }), querySelector: () => ({}) };
 
 const { pluginApi } = await import('../ui/plugins/api.js');
+const { findGivenFrame } = await import('../ui/html/givenFrames.js');
 const { createRun } = await import('../ui/plugins/run.js');
 const { startPlugin } = await import('../ui/plugins/start.js');
 const { actions } = await import('../ui/commands/run.js');
@@ -481,4 +482,51 @@ test('dropped files go only to a pane that takes them', () => {
   assert.equal(dropOnPaneBody('takes-none', ['/b.png']), false);
   assert.equal(dropOnPaneBody('not open', ['/c.png']), false);
   assert.deepEqual(dropped, ['/a.png']);
+});
+
+test('a run forgets what was taken back before it ended', () => {
+  const run = newRun();
+  const ended = [];
+  run.whenOver(() => ended.push('kept'));
+  run.whenOver(() => ended.push('forgotten'))();
+  run.end();
+  assert.deepEqual(ended, ['kept']);
+});
+
+test('a frame reports its forms, and is taken back when the plugin ends', async () => {
+  const usual = globalThis.document;
+  const windowOf = { sent: [], postMessage(message) { this.sent.push(message); } };
+  globalThis.document = {
+    createElement: (tag) => ({ tag, style: {}, contentWindow: windowOf, setAttribute() {}, append() {}, closest: () => null, remove() { this.isRemoved = true; }, replaceChildren() {} }),
+    documentElement: {}, styleSheets: [{ cssRules: [{ selectorText: ':root', style: [] }] }],
+  };
+  globalThis.getComputedStyle = () => ({ colorScheme: 'light' });
+  invoked.length = 0;
+  answer = (name) => (name === 'html_give' ? 7 : undefined);
+  const run = newRun();
+  const submitted = [];
+  assert.throws(() => pluginApi(run).frames.open({}), /needs its “html”/);
+  const frame = pluginApi(run).frames.open({ html: '<form>', onSubmit: (values) => submitted.push(values) });
+  await new Promise(setImmediate);
+
+  const { view } = findGivenFrame(windowOf);
+  assert.equal(view.frame.src, 'modulo-pane://localhost/given/7');
+  view.react({ type: 'state', values: { a: 'typed' } });
+  view.react({ type: 'values', values: { a: 'typed more' } });
+  view.react({ type: 'height', height: 120 });
+  view.react({ type: 'submit', values: { a: 'sent' } });
+  for (const values of [undefined, null, 'text', ['text'], { a: 1 }, { a: [{}] }]) view.react({ type: 'submit', values });
+  view.react({ type: 'constructor' });
+  view.react({ type: 'ready' });
+  assert.equal(frame.element.style.height, '120px');
+  assert.deepEqual(submitted, [{ a: 'sent' }]);
+  assert.deepEqual(windowOf.sent.at(-1), { type: 'start', values: { a: 'typed more' } });
+
+  run.end();
+  await new Promise(setImmediate);
+  assert.ok(frame.element.isRemoved);
+  assert.equal(findGivenFrame(windowOf), undefined);
+  assert.deepEqual(invoked.at(-1), { name: 'html_take_back', fields: { id: 7 } });
+  answer = () => undefined;
+  globalThis.document = usual;
 });

@@ -1,0 +1,22 @@
+.template-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-m);
+  align-items: flex-start;
+  height: 100%;
+  overflow: auto;
+  padding: var(--space-l);
+}
+.template-form input {
+  margin-left: var(--space-s);
+  padding: var(--space-xs) var(--space-s);
+  border: var(--line) solid var(--divider);
+  border-radius: var(--radius);
+  background: var(--stage);
+}
+.template-form button {
+  padding: var(--space-xs) var(--space-m);
+  border-radius: var(--radius);
+  background: var(--row-selected);
+}
+.template-form output { color: var(--text-secondary); user-select: text; -webkit-user-select: text; }

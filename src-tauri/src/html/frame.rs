@@ -3,6 +3,7 @@ use std::sync::Arc;
 use tauri::http::{header, Request, Response};
 use tauri::{Manager, Runtime, UriSchemeContext, UriSchemeResponder};
 
+use super::given::GivenPages;
 use super::page;
 use crate::herdr::Client;
 
@@ -22,6 +23,10 @@ pub fn serve<R: Runtime>(
     responder: UriSchemeResponder,
 ) {
     let client = context.app_handle().state::<Arc<Client>>().inner().clone();
+    let path = request.uri().path().trim_start_matches('/');
+    if let Some(html) = context.app_handle().state::<GivenPages>().at(path) {
+        return responder.respond(respond(&html));
+    }
     tauri::async_runtime::spawn_blocking(move || {
         let pane = request.uri().path().trim_start_matches('/');
         let html = page::html(&client, pane).unwrap_or_else(|error| as_text(&error.message));
