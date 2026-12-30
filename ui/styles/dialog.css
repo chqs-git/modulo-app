@@ -28,10 +28,10 @@
 .option .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .option .detail { flex: none; margin: 0 0 0 auto; color: var(--text-secondary); }
 
-.option.theme { gap: var(--space-s); align-items: center; }
+.option:is(.theme, .plugin) { gap: var(--space-s); align-items: center; }
 .option.theme:has(:checked) { background: var(--row-selected); }
-.option.theme input { outline: none; accent-color: var(--accent); margin: 0; }
-.option.theme:has(:focus-visible) { outline: var(--focus-ring) solid var(--accent); outline-offset: calc(-1 * var(--focus-ring)); }
+.option:is(.theme, .plugin) input { outline: none; accent-color: var(--accent); margin: 0; }
+.option:is(.theme, .plugin):has(:focus-visible) { outline: var(--focus-ring) solid var(--accent); outline-offset: calc(-1 * var(--focus-ring)); }
 .theme-sample {
   display: flex;
   flex: none;
@@ -45,4 +45,7 @@
   color: var(--text);
 }
 .theme-sample .dot { margin: 0; }
+.option .about { display: flex; flex-direction: column; min-width: 0; overflow-wrap: anywhere; }
+.option .place { color: var(--text-secondary); font: var(--font-small); }
+.option .problem { color: var(--bad); }
 .note { margin: 0; padding: var(--space-s); color: var(--text-secondary); }

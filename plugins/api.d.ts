@@ -3,12 +3,19 @@
  *
  * A plugin runs in the app's own page, so its CSS can use every token in `ui/styles/tokens.css`,
  * such as `var(--accent)` or `font: var(--font-code)`. They follow the theme.
+ *
+ * It is a folder, or a link to one, at `~/.modulo/plugins/<name>`:
+ * `ln -s ~/work/chat ~/.modulo/plugins/chat`. When one of its files changes, the plugin is reloaded and
+ * its panes are opened again. Files in `node_modules`, `target` and folders that start with a dot are not watched.
+ *
+ * An error it does not catch turns the plugin off until its files change. Errors and starts are
+ * written to `~/.modulo/logs/<name>.log`.
  */
 
 /** The plugin's `plugin.json`. Paths are relative to its folder, like `src/main.js`: letters,
  * digits, `_`, `-` and `.`, and no part that starts with a dot. */
 export interface Manifest {
-  /** Lowercase letters, digits and dashes. */
+  /** Lowercase letters, digits and dashes. The folder has the same name. */
   name: string;
   version: string;
   /** The version of this API that the plugin needs. */
@@ -21,7 +28,11 @@ export interface Manifest {
 }
 
 /** What `script` exports. */
-export type Activate = (modulo: Modulo) => void | Promise<void>;
+export type Activate = (modulo: Modulo) => void | Deactivate | Promise<void | Deactivate>;
+
+/** Called when the plugin is reloaded or turned off, to stop its timers and listeners. Its pane types,
+ * commands and CSS are taken away without it. */
+export type Deactivate = () => void;
 
 export interface Modulo {
   readonly version: 0;
@@ -83,7 +94,7 @@ export interface PaneView<Options extends object = object> {
   focus?(): void;
   /** The theme changed. Only needed for what CSS does not reach, like a canvas. */
   restyle?(): void;
-  /** The pane is gone for good. Not called when the app quits. */
+  /** The pane is gone for good. Not called when the app quits, or when the plugin is reloaded or turned off. */
   close?(): void;
 }
 

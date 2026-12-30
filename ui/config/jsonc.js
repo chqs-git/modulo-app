@@ -28,6 +28,13 @@ function valueOf(tokens, name) {
   return found;
 }
 
+// The same for one value of an object inside it.
+export function setInside(text, outer, name, value) {
+  const found = valueOf([...toJson(text).matchAll(TOKENS)], outer);
+  if (!found) return setValue(text, outer, { [name]: value });
+  return text.slice(0, found.start) + setValue(text.slice(found.start, found.end), name, value) + text.slice(found.end);
+}
+
 // Changes one value of the outer object and leaves the rest of the text as it is. The text must be readable.
 export function setValue(text, name, value) {
   const json = toJson(text);

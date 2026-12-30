@@ -18,5 +18,5 @@
     ],
     "security": { "csp": "default-src 'self'; style-src 'self' 'unsafe-inline'; connect-src ipc: http://ipc.localhost; frame-src modulo-pane:" }
   },
-  "bundle": { "active": false }
+  "bundle": { "active": false, "resources": { "../plugins": "plugins" } }
 }

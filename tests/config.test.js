@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { usualShortcuts } from '../ui/commands/table.js';
-import { setValue, toJson } from '../ui/config/jsonc.js';
+import { setInside, setValue, toJson } from '../ui/config/jsonc.js';
 import { readConfig } from '../ui/config/read.js';
 import { template } from '../ui/config/template.js';
 import { DEFAULT_THEME, themes } from '../ui/config/themes.js';
@@ -14,13 +14,13 @@ const look = {
 const read = (settings) => readConfig(JSON.stringify(settings), look);
 
 test('without a file everything is as usual', () => {
-  assert.deepEqual(readConfig(null, look), { theme: DEFAULT_THEME, tokens: {}, shortcuts: usualShortcuts });
+  assert.deepEqual(readConfig(null, look), { theme: DEFAULT_THEME, tokens: {}, shortcuts: usualShortcuts, plugins: {} });
 });
 
 test('a file changes only what it names', () => {
   const tokens = { accent: '#FF0000', 'row-hover': '#222222', 'space-s': '10.5px', 'font-code': '14px Menlo' };
-  const config = read({ theme: 'olive', tokens, shortcuts: { 'palette.open': 'Cmd+Shift+P' } });
-  assert.deepEqual(config, { theme: 'olive', tokens, shortcuts: { ...usualShortcuts, 'palette.open': 'Shift+Cmd+P' } });
+  const config = read({ theme: 'olive', tokens, shortcuts: { 'palette.open': 'Cmd+Shift+P' }, plugins: { chat: false } });
+  assert.deepEqual(config, { theme: 'olive', tokens, shortcuts: { ...usualShortcuts, 'palette.open': 'Shift+Cmd+P' }, plugins: { chat: false } });
 });
 
 test('two commands can swap shortcuts', () => {
@@ -34,6 +34,7 @@ test('a broken file says what is wrong', () => {
     [{ colours: {} }, /no setting “colours”/],
     [{ theme: 'nope' }, /no theme “nope”/],
     [{ theme: null }, /no theme/],
+    [{ plugins: { chat: 'no' } }, /“chat” must be true or false/],
     [{ tokens: [] }, /“tokens” must be an object/],
     [{ tokens: { toString: '#000000' } }, /no token “toString”/],
     [{ tokens: { accent: 'red' } }, /#rrggbb/],
@@ -75,6 +76,17 @@ test('a value changes without touching the rest', () => {
   ]) {
     assert.equal(setValue(text, 'theme', 'b'), changed);
     assert.equal(JSON.parse(toJson(changed)).theme, 'b');
+  }
+});
+
+test('a value inside an object changes without touching its comments', () => {
+  const text = '{ "plugins": {\n  // slow\n  "git": false,\n  // "chat": false,\n}, "theme": "a" }';
+  assert.equal(setInside(text, 'plugins', 'git', true), text.replace('"git": false', '"git": true'));
+  const added = setInside(text, 'plugins', 'notes', false);
+  assert.match(added, /\/\/ slow[^]*\/\/ "chat": false/);
+  assert.deepEqual(JSON.parse(toJson(added)), { plugins: { notes: false, git: false }, theme: 'a' });
+  for (const without of ['{}', '{ "plugins": {}, }']) {
+    assert.deepEqual(JSON.parse(toJson(setInside(without, 'plugins', 'git', false))), { plugins: { git: false } });
   }
 });
 

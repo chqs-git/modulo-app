@@ -39,11 +39,21 @@ function readShortcuts(remapped) {
   return shortcuts;
 }
 
+function readPlugins(plugins) {
+  for (const [name, isOn] of Object.entries(plugins)) check(typeof isOn === 'boolean', `the plugin “${name}” must be true or false`);
+  return plugins;
+}
+
 export function readConfig(text, look) {
-  const { theme = DEFAULT_THEME, tokens = {}, shortcuts = {}, ...others } = parseSettings(text);
+  const { theme = DEFAULT_THEME, tokens = {}, shortcuts = {}, plugins = {}, ...others } = parseSettings(text);
   const [unknown] = Object.keys(others);
   check(!unknown, `there is no setting “${unknown}”`);
   check(themes.some(({ id }) => id === theme), `there is no theme “${theme}”, only ${themes.map(({ id }) => id).join(', ')}`);
   for (const [name, value] of Object.entries(checkObject(tokens, '“tokens”'))) checkToken(name, value, look);
-  return { theme, tokens, shortcuts: readShortcuts(checkObject(shortcuts, '“shortcuts”')) };
+  return {
+    theme,
+    tokens,
+    shortcuts: readShortcuts(checkObject(shortcuts, '“shortcuts”')),
+    plugins: readPlugins(checkObject(plugins, '“plugins”')),
+  };
 }

@@ -7,7 +7,7 @@ import { current } from '../spaces/selection.js';
 import { layout } from '../spaces/store.js';
 import { divider } from './divider.js';
 import { paneView } from './pane.js';
-import { paneTitle, paneTypeOf } from './paneTypes.js';
+import { paneTitle } from './paneTypes.js';
 import { closeViewsExcept, updateViews } from './paneViews.js';
 import { tabStrip } from './tabs.js';
 
@@ -54,8 +54,7 @@ function body(shown) {
   const { space, tab } = shown;
   const panes = tab ? panesIn(tab.layout) : [];
   const hidden = panes.map(({ id }) => layout.hidden[id]);
-  const isKnown = panes.map((pane) => Boolean(paneTypeOf(pane)));
-  const drawnFrom = JSON.stringify([space?.id, tab, hidden, isKnown], withoutOptions);
+  const drawnFrom = JSON.stringify([space?.id, tab, hidden], withoutOptions);
   if (!tab || drawnFrom !== shownBody.drawnFrom) shownBody = { element: content(shown), drawnFrom };
   return shownBody.element;
 }

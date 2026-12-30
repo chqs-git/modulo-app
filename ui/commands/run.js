@@ -2,6 +2,7 @@ import { openAppearance } from '../appearance/appearance.js';
 import { goToWaitingPane } from '../attention/needsYou.js';
 import { editConfig } from '../config/follow.js';
 import { showAlert } from '../lib/alert.js';
+import { check } from '../lib/check.js';
 import { closeDialog } from '../lib/dialog.js';
 import { closeMenu } from '../menus/menu.js';
 import { finishEditing } from '../menus/rename.js';
@@ -10,6 +11,7 @@ import { closeSpaceItem, renameSpace } from '../menus/spaceMenu.js';
 import { closeTabItem, renameTab } from '../menus/tabMenu.js';
 import { openPalette } from '../palette/palette.js';
 import { places } from '../palette/places.js';
+import { openPlugins } from '../plugins/settings.js';
 import { focusSidebar } from '../sidebar/keyboard.js';
 import { newSpace, newTab, openWebPage, splitPane } from '../spaces/actions.js';
 import { panesIn } from '../spaces/layout.js';
@@ -77,9 +79,18 @@ export const actions = {
 
 // Found in the palette only: the menu and the settings file know the app's own commands.
 export function addCommand({ id, title, keywords, run }) {
-  if (Object.hasOwn(actions, id)) throw new Error(`there is already a command “${id}”`);
+  check(!Object.hasOwn(actions, id), `there is already a command “${id}”`);
+  check([id, title].every((text) => typeof text === 'string' && text), 'a command needs an “id” and a “title”');
   actions[id] = () => run();
   commands.push({ id, title, keywords });
+}
+
+// Without a shortcut: a new one could clash with a user's own, and then their whole settings file is refused.
+addCommand({ id: 'plugins.open', title: 'Plugins', keywords: 'extensions settings', run: () => openPlugins() });
+
+export function removeCommand(id) {
+  delete actions[id];
+  commands.splice(commands.findIndex((command) => command.id === id), 1);
 }
 
 export async function runCommand(id) {

@@ -9,6 +9,7 @@ import { clearAlert, showAlert } from '../lib/alert.js';
 import { trackKeyboard } from '../lib/keyboard.js';
 import { redraw, startDrawing } from '../lib/redraw.js';
 import { Channel, invoke } from '../lib/tauri.js';
+import { followPlugins } from '../plugins/loader.js';
 import { drawFooter } from '../sidebar/footer.js';
 import { listenToSidebarKeys } from '../sidebar/keyboard.js';
 import { drawSidebar } from '../sidebar/sidebar.js';
@@ -63,10 +64,10 @@ updates.onmessage = ({ type, data }) => {
 [terminalPaneType, webPaneType, htmlPaneType].forEach(registerPaneType);
 restoreConfig();
 trackKeyboard();
-drawFooter();
 startDrawing(() => {
   drawSidebar();
   drawNeedsYou();
+  drawFooter();
   drawStage();
   syncHtmlPanes();
   syncWebPanes();
@@ -78,7 +79,7 @@ followConfig(() => {
   setMenu();
   restyleViews();
   redraw();
-});
+}).then(followPlugins);
 followWebPanes();
 followHtmlPanes();
 setInterval(redraw, REFRESH_TIMES_MS);

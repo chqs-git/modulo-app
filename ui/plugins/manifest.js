@@ -15,6 +15,19 @@ function checkApi(name, api) {
   check(api === API_VERSION, `“${name}” needs version ${api} of the plugin API, and this modulo has version ${API_VERSION}. ${fix}.`);
 }
 
+export function readManifest(folder, text) {
+  check(text !== null, 'there is no plugin.json in its folder');
+  let manifest;
+  try {
+    manifest = JSON.parse(text);
+  } catch (error) {
+    throw new Error(`plugin.json: ${error.message}`);
+  }
+  checkManifest(manifest);
+  check(manifest.name === folder, `its folder must be named “${manifest.name}”, like in its plugin.json`);
+  return manifest;
+}
+
 export function checkManifest(manifest) {
   const { name, version, api, script, css, helper, ...others } = checkObject(manifest, 'a plugin manifest');
   check(isText(name) && NAME.test(name), 'the “name” of a plugin must be lowercase letters, digits and dashes');
