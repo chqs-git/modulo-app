@@ -5,9 +5,10 @@ import { listenToFailures } from '../lib/attempt.js';
 import { check } from '../lib/check.js';
 import { closeDialog, openDialog, whenDialogCloses } from '../lib/dialog.js';
 import { el } from '../lib/dom.js';
+import { closeOverlayAround, openOverlay } from '../lib/overlay.js';
 import { redraw } from '../lib/redraw.js';
 import { closeAndFocus, openPane, updatePane } from '../spaces/actions.js';
-import { currentFolder, selectPane } from '../spaces/selection.js';
+import { current, currentFolder, selectPane } from '../spaces/selection.js';
 import { registerPaneType, removePaneType } from '../stage/paneTypes.js';
 import { registerTool, removeTool } from '../tools/registry.js';
 import { toggleTool } from '../tools/shown.js';
@@ -74,6 +75,24 @@ export function pluginApi(run) {
           forget();
           if (onClose) run.guard(onClose)();
         });
+        return { close };
+      },
+    },
+    overlays: {
+      open({ element, onClose }) {
+        checkRunning();
+        let isOpen = true;
+        const close = () => { if (isOpen) closeOverlayAround(element); };
+        const { pane } = current();
+        openOverlay(element, {
+          focusPane: () => { if (pane) selectPane(pane.id); },
+          whenClosed() {
+            isOpen = false;
+            forget();
+            if (onClose) run.guard(onClose)();
+          },
+        });
+        const forget = run.whenOver(close);
         return { close };
       },
     },

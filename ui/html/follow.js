@@ -1,6 +1,7 @@
 import { closeDialog } from '../lib/dialog.js';
 import { $ } from '../lib/dom.js';
 import { keyPressed } from '../lib/keyboard.js';
+import { closeOverlayAround } from '../lib/overlay.js';
 import { dropNextFocus } from '../lib/redraw.js';
 import { closeMenu } from '../menus/menu.js';
 import { leaveEditing } from '../menus/rename.js';
@@ -23,6 +24,7 @@ const reactions = {
     view.frame.focus();
   },
   typed: keyPressed,
+  escaped: (id, { frame }) => closeOverlayAround(frame),
   // Another page may have taken the keyboard from this one.
   left: checkFocus,
 };
