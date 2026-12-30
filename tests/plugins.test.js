@@ -15,6 +15,8 @@ const { createRun } = await import('../ui/plugins/run.js');
 const { startPlugin } = await import('../ui/plugins/start.js');
 const { actions } = await import('../ui/commands/run.js');
 const { layout } = await import('../ui/spaces/store.js');
+const { selectPane } = await import('../ui/spaces/selection.js');
+const { replaceTerminals } = await import('../ui/terminals/model.js');
 const { paneAgentIcon, paneStatus, paneTitle } = await import('../ui/stage/paneTypes.js');
 const { closeViewsExcept, focusPaneBody, openViewOf, paneBody, restyleViews, updateViews } = await import('../ui/stage/paneViews.js');
 
@@ -102,6 +104,31 @@ test('a plugin adds a pane type and a command', async () => {
     { edit: { action: 'split_pane', target: 'p1', side: 'right', pane: { type: 'chat', options: {} } } });
   assert.throws(() => modulo.panes.register({ type: 'chat' }), /already a pane type/);
   assert.throws(() => modulo.commands.register({ id: 'tab.new' }), /already a command/);
+});
+
+test('the current folder is that of the focused terminal, or else of its space', () => {
+  const pane = (id, type, options = {}) => ({ node: { id, type, options } });
+  const terminal = (id, address) => pane(id, 'terminal', { terminal: address });
+  const space = (id, folder, children) => ({ id, folder, tabs: [{ id: `${id}-tab`, layout: { children } }] });
+  replaceTerminals([
+    { address: 't1', cwd: '/first' },
+    { address: 't2', cwd: '/started', foreground: { cwd: '/moved' } },
+    { address: 'vps/t1', cwd: '/remote' },
+  ]);
+  layout.spaces = [];
+  assert.equal(testApi.currentFolder(), null);
+  layout.spaces = [
+    space('mixed', '/set', [terminal('first', 't1'), terminal('moved', 't2'), terminal('remote', 'vps/t1'), pane('web', 'web')]),
+    space('away', '/set', [terminal('away-terminal', 'vps/t1'), pane('away-web', 'web')]),
+    space('set', '/set', [pane('set-web', 'web')]),
+    space('empty', '', [pane('empty-web', 'web')]),
+  ];
+  for (const [id, folder] of Object.entries({
+    first: '/first', moved: '/moved', remote: null, web: '/first', 'away-web': null, 'set-web': '/set', 'empty-web': null,
+  })) {
+    selectPane(id);
+    assert.equal(testApi.currentFolder(), folder, id);
+  }
 });
 
 test('a status a plugin reports is news', () => {

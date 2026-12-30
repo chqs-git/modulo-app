@@ -4,7 +4,7 @@ import { listenToFailures } from '../lib/attempt.js';
 import { check } from '../lib/check.js';
 import { redraw } from '../lib/redraw.js';
 import { closeAndFocus, openPane, updatePane } from '../spaces/actions.js';
-import { selectPane } from '../spaces/selection.js';
+import { currentFolder, selectPane } from '../spaces/selection.js';
 import { registerPaneType, removePaneType } from '../stage/paneTypes.js';
 import { connectHelper } from './helpers.js';
 import { API_VERSION } from './manifest.js';
@@ -49,6 +49,7 @@ export function pluginApi(run) {
         return connectHelper(run, pane, listeners);
       },
     },
+    currentFolder,
     refresh,
   };
 }

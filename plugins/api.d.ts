@@ -56,6 +56,9 @@ export interface Modulo {
      * Throws when `plugin.json` has no `helper`. */
     connect<Message = unknown>(paneId: string, listeners: HelperListeners<Message>): Helper;
   };
+  /** Where the user is working: the folder of the focused terminal, or of the space when another pane is
+   * focused. `null` when there is none, or when it is on another machine. */
+  currentFolder(): string | null;
   /** Call this when a title, an icon or a status has changed. */
   refresh(): void;
 }

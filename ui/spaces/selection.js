@@ -1,5 +1,6 @@
 import { redraw } from '../lib/redraw.js';
-import { panesIn } from './layout.js';
+import { isRemote, terminalFolder } from '../terminals/model.js';
+import { firstTerminal, panesIn } from './layout.js';
 import { layout } from './store.js';
 
 const SAVED = 'modulo.selection';
@@ -13,6 +14,15 @@ export function current() {
   const tab = space && byIdOrFirst(space.tabs, selection.tabs[space.id]);
   const pane = tab && byIdOrFirst(panesIn(tab.layout), selection.panes[tab.id]);
   return { space, tab, pane };
+}
+
+// `null` when it is on another machine or not known.
+export function currentFolder() {
+  const { space, pane } = current();
+  if (!space) return null;
+  const terminal = pane?.type === 'terminal' ? pane.options.terminal : firstTerminal(space);
+  if (!terminal) return space.folder || null;
+  return isRemote(terminal) ? null : terminalFolder(terminal) || space.folder || null;
 }
 
 function save() {
