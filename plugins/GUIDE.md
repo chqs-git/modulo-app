@@ -410,7 +410,8 @@ Do all of these before you say that it works.
    modulo pane update "$id" --type notes --options '{"name":"Plans"}'
    ```
 
-   `modulo` is the app's program. When it is not on the `PATH`, it is `<modulo-app>/target/debug/modulo`.
+   `modulo` is the app's program. When it is not on the `PATH`, it is `~/.local/bin/modulo`, or
+   `<modulo-app>/target/debug/modulo` when built from source.
    `modulo pane --help` lists the rest. Without `pane`, it starts another copy of the app, even with `--help`.
    Close only panes you opened, with `modulo pane close "$id"`.
 4. **It reacts.** You cannot click in a plugin's pane from the command line. Instead, add a few lines to `open`

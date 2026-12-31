@@ -1,0 +1,36 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: macos-15
+    env:
+      TAG: ${{ github.ref_name }}
+      ARCHIVE: modulo-macos-aarch64.tar.gz
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check that the tag matches the app's version
+        run: |
+          version=$(cargo metadata --locked --no-deps --format-version 1 | jq -r '.packages[] | select(.name == "modulo").version')
+          if [ "$TAG" != "v$version" ]; then
+            echo "::error::The tag is $TAG, but the app's version is $version"
+            exit 1
+          fi
+      - run: npx --yes @tauri-apps/cli@2.13.1 build --ci -- --locked
+      - name: Pack the app
+        working-directory: target/release/bundle/macos
+        run: |
+          codesign --verify --deep --strict modulo.app
+          tar -czf "$ARCHIVE" modulo.app
+          shasum -a 256 "$ARCHIVE" > "$ARCHIVE.sha256"
+      - name: Publish the release
+        working-directory: target/release/bundle/macos
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$TAG" "$ARCHIVE" "$ARCHIVE.sha256" --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes
