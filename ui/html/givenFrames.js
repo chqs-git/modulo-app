@@ -37,7 +37,8 @@ export function openGivenFrame({ html, title = 'HTML page', onSubmit = () => {} 
     // Again whenever the element is moved in the page, which starts the frame over.
     ready() {
       tellFrame(frame, 'look', { look: currentLook() });
-      tellFrame(frame, 'start', { values });
+      // Not in the side panel or a dialog, which have no menu of their own.
+      tellFrame(frame, 'start', { values, ...(paneAround(element) && { hasPaneMenu: true }) });
     },
     state(seen) { values = seen.values; },
     values(typed) { values = typed.values; },

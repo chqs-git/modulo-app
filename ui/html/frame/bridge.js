@@ -83,11 +83,15 @@
     if (report()) tell('submit', { values: group(new FormData(event.target, event.submitter)) });
   }
 
-  // Added anew for each one, so it comes after the page's own listeners, which may prevent it.
-  addEventListener('submit', () => {
-    removeEventListener('submit', submitted);
-    addEventListener('submit', submitted);
-  }, true);
+  // Added anew for each event, so it comes after the page's own listeners, which may prevent it.
+  function addLast(type, listener) {
+    addEventListener(type, () => {
+      removeEventListener(type, listener);
+      addEventListener(type, listener);
+    }, true);
+  }
+
+  addLast('submit', submitted);
 
   addEventListener('pointerdown', () => tell('pressed'), true);
   addEventListener('keydown', () => tell('typed'), true);
@@ -95,6 +99,14 @@
     // WebKit gives the Escape that ends a composition the key code 229.
     if (key === 'Escape' && !isComposing && keyCode !== 229 && !defaultPrevented) tell('escaped');
   });
+  let hasPaneMenu = false;
+  // A text field keeps the system's own menu, for pasting and spelling.
+  function menuAsked(event) {
+    if (!hasPaneMenu || event.defaultPrevented || event.target.closest(':read-write')) return;
+    event.preventDefault();
+    tell('menu', { left: event.clientX, top: event.clientY });
+  }
+  addLast('contextmenu', menuAsked);
   addEventListener('blur', () => tell('left'));
 
   function dress({ tokens, scheme }) {
@@ -108,7 +120,9 @@
   addEventListener('message', ({ source, data }) => {
     if (source !== host) return;
     if (data.type === 'look') dress(data.look);
-    if (data.type === 'start') parsed.then(() => begin(data.values));
+    if (data.type !== 'start') return;
+    hasPaneMenu = Boolean(data.hasPaneMenu);
+    parsed.then(() => begin(data.values));
   });
   tell('ready');
 }

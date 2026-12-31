@@ -19,13 +19,15 @@ mod check {
 
     const PATIENCE: Duration = Duration::from_secs(20);
 
-    // `{"c":"sent"}` in base64: neither the dialog nor the form the page handles itself counts.
-    const ONLY_SENT: &str = "eyJjIjoic2VudCJ9";
+    // `{"c":"sent"},menu at 7` in base64: a dialog, and what the page handles itself, do not count.
+    const ONLY_SENT: &str = "eyJjIjoic2VudCJ9LG1lbnUgYXQgNw==";
 
     // Stands in for the app. Its frame has no `sandbox` attribute, so the page's own policy is what is tested.
     const HOST: &str = r#"<!doctype html><script>
 const sent = [];
-addEventListener('message', ({ data }) => {
+addEventListener('message', ({ data, source }) => {
+  if (data.type === 'ready') source.postMessage({ type: 'start', hasPaneMenu: true }, '*');
+  if (data.type === 'menu') sent.push(`menu at ${data.left}`);
   if (data.type === 'submit') sent.push(JSON.stringify(data.values));
   if (data.found) fetch(`/found?${data.found}`);
   if (data.isDone) fetch(`/found?${btoa(sent)}`);
@@ -53,9 +55,18 @@ parent.postMessage({ found: `${self.origin},${found}` }, '*');
 <form id=handled><input name=b value=handled></form>
 <form id=sent><input name=c value=sent></form><script>
 addEventListener('submit', (event) => { if (event.target.id === 'handled') event.preventDefault(); });
-addEventListener('load', () => {
+const started = new Promise((resolve) => {
+  addEventListener('message', ({ data }) => { if (data.type === 'start') resolve(); });
+});
+addEventListener('contextmenu', (event) => { if (event.target.id === 'handled') event.preventDefault(); });
+const rightClick = (target, clientX) =>
+  target.dispatchEvent(new MouseEvent('contextmenu', { clientX, bubbles: true, cancelable: true }));
+addEventListener('load', async () => {
   for (const form of document.forms) form.requestSubmit();
   document.forms[0].requestSubmit(document.querySelector('button'));
+  await started;
+  rightClick(document.forms[1], 3);
+  rightClick(document.forms[2], 7);
   parent.postMessage({ isDone: true }, '*');
 });
 </script>"#;
@@ -109,7 +120,9 @@ addEventListener('load', () => {
             let next = || reports.recv_timeout(PATIENCE).unwrap_or_default();
             let mut found = [next(), next()];
             found.sort();
-            println!("forms submitted, then what an HTML pane reaches: {found:?}");
+            println!(
+                "forms submitted and menus asked for, then what an HTML pane reaches: {found:?}"
+            );
             handle.exit(i32::from(found != [ONLY_SENT, "null,"]));
         });
         app.run(|_, _| {});

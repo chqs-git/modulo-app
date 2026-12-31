@@ -5,7 +5,7 @@ import { closeDialog } from '../lib/dialog.js';
 import { keyPressed } from '../lib/keyboard.js';
 import { dropNextFocus, redraw } from '../lib/redraw.js';
 import { Channel, invoke } from '../lib/tauri.js';
-import { grantFocus } from '../html/focusGuard.js';
+import { grantFocus, grantMenu } from '../html/focusGuard.js';
 import { frameAt } from '../html/views.js';
 import { closeMenu } from '../menus/menu.js';
 import { leaveEditing } from '../menus/rename.js';
@@ -92,7 +92,12 @@ export function followWebPanes() {
   whenCoverChanges(onCoverChange);
   const events = new Channel();
   events.onmessage = ({ pane: id, type, data }) => {
-    if (type === 'app_pressed') return grantFocus(frameAt(data));
+    if (type === 'app_pressed') {
+      const frame = frameAt(data);
+      grantFocus(frame);
+      grantMenu(data.opens_menu ? frame : null);
+      return;
+    }
     const view = openWebView(id);
     if (view) reactions[type](id, view, data);
   };

@@ -4,6 +4,7 @@ const GRANT_MS = 500;
 const ANY = Symbol('any frame');
 
 let granted = { to: null, at: 0 };
+let menuGrant = { to: null, at: 0 };
 let holder = null;
 
 export const holdsFocus = (element) => holder === element;
@@ -14,6 +15,18 @@ export function grantFocus(to) {
 }
 
 const isGranted = (frame) => [ANY, frame].includes(granted.to) && performance.now() - granted.at < GRANT_MS;
+
+export function grantMenu(to) {
+  menuGrant = { to, at: performance.now() };
+}
+
+// Once for each press, or a page could open the menu again and again.
+export function takeMenuGrant(frame) {
+  const { to, at } = menuGrant;
+  if (!to || to !== frame) return false;
+  menuGrant = { to: null, at: 0 };
+  return performance.now() - at < GRANT_MS;
+}
 
 function takeBack(frame) {
   // A page that tries once may go on trying, so it stays out of reach until it is pressed.

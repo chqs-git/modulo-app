@@ -24,14 +24,26 @@ pub struct Event {
 pub enum Change {
     Address(String),
     Moved(String),
-    Loading { progress: Option<f64> },
-    Failed { url: String, message: String },
-    Downloaded { name: String, saved: bool },
+    Loading {
+        progress: Option<f64>,
+    },
+    Failed {
+        url: String,
+        message: String,
+    },
+    Downloaded {
+        name: String,
+        saved: bool,
+    },
     Title(String),
     Clicked,
     Typed,
     // On the app's own page, so in no pane.
-    AppPressed { left: f64, top: f64 },
+    AppPressed {
+        left: f64,
+        top: f64,
+        opens_menu: bool,
+    },
 }
 
 pub fn tell<R: Runtime>(app: &AppHandle<R>, pane: &str, change: Change) {

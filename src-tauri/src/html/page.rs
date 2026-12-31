@@ -33,6 +33,8 @@ pub struct Seen {
     pub text: Option<String>,
     pub values: Option<Map<String, Value>>,
     pub submitted: Option<Map<String, Value>>,
+    // Goes on counting when the page is updated, so the same values sent twice can be told apart.
+    pub submissions: u32,
     pub refused: bool,
 }
 
@@ -119,7 +121,10 @@ pub fn update(client: &Client, pane: &str, source: &Source) -> Result<(), Error>
         *value = json!(Page {
             revision: old.revision + 1,
             source: source.clone(),
-            seen: Seen::default(),
+            seen: Seen {
+                submissions: old.seen.submissions,
+                ..Seen::default()
+            },
         });
         Ok(())
     })
@@ -180,10 +185,17 @@ fn name_of(pane: &str) -> String {
 }
 
 fn parse(value: Value) -> Result<Option<Page>, Error> {
-    serde_json::from_value(value).map_err(|error| {
+    let mut page: Option<Page> = serde_json::from_value(value).map_err(|error| {
         let message = format!("this modulo cannot read the page of this pane: {error}");
         Error::new("unreadable", message)
-    })
+    })?;
+    // Older versions saved what was submitted without counting it.
+    if let Some(Page { seen, .. }) = &mut page {
+        if seen.submitted.is_some() {
+            seen.submissions = seen.submissions.max(1);
+        }
+    }
+    Ok(page)
 }
 
 fn gone() -> Error {
