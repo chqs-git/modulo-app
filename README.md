@@ -1,8 +1,38 @@
 # modulo-app
 
-A desktop workspace of terminals and web panes for macOS, built with [Tauri](https://tauri.app) on
-an unmodified herdr-core. Plugins add other kinds of pane;
-[plugin-better-claude](https://github.com/chqs-git/plugin-better-claude) will add Claude chats.
+A desktop workspace for macOS that keeps the terminals, web pages and forms of a project side by side in one
+window. It is built with [Tauri](https://tauri.app) on an unmodified herdr-core, which keeps your terminals
+running when the app is closed.
+
+![modulo in two themes, Dark Paper on the left and Paper on the right: a chart with a question, a terminal below it, and the Git panel](.github/screenshots/themes.png)
+
+Each project gets a space in the sidebar, with its own folder. A space holds tabs, and a tab is split into as
+many panes as you like. Everything has a shortcut, and `Cmd+K` finds any command.
+
+## Panes
+
+- **Terminal**: a shell, or any program. It goes on running when you close the app.
+- **Web page**: a site or your local server, with an address bar, next to the code it belongs to.
+- **HTML page**: a page or form that a script or coding agent shows you. It is sandboxed, so it cannot reach
+  the app or your files, and what you submit goes back to whoever asked.
+- **Plugins**: more kinds of pane, and tools in a panel on the right, like the Git panel that comes with modulo.
+  [plugin-better-claude](https://github.com/chqs-git/plugin-better-claude) will add Claude chats.
+  [`plugins/GUIDE.md`](plugins/GUIDE.md) explains how to write one.
+
+Scripts and agents can open and use panes too. This asks a question beside the terminal it runs in, and waits
+for the answer:
+
+```sh
+id=$(modulo pane open --html form.html) && modulo pane wait "$id"
+```
+
+`modulo pane --help` lists the rest.
+
+## Themes
+
+The screenshot shows Dark Paper and Paper, the default. Tokyo Night and Olive come with it too. Pick one in
+Appearance (`Shift+Cmd+A`), or change single colours, fonts and shortcuts in `~/.modulo/config.json`
+(`Shift+Cmd+E`).
 
 ## Install
 
