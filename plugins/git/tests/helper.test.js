@@ -172,7 +172,7 @@ test('a repository inside the repository does not break it', async (t) => {
 });
 
 test('it is silent until something changes', async (t) => {
-  const { write, helper } = setUp(t, { file: '1\n' });
+  const { folder, write, helper } = setUp(t, { file: '1\n' });
   write('file', '2\n');
   const chosen = { id: 'file', side: 'unstaged' };
   await helper.look(chosen);
@@ -182,7 +182,9 @@ test('it is silent until something changes', async (t) => {
   helper.send({ do: 'commit', message: '' });
   await helper.next('failed');
   assert.deepEqual(helper.unread, []);
-  write('file', '3\n');
+  // In one step, since the helper may still be looking and could find the file empty.
+  write('.git/next', '3\n');
+  renameSync(join(folder, '.git/next'), join(folder, 'file'));
   helper.send(quiet);
   assert.match((await helper.next('diff')).text, /\+3/);
   assert.deepEqual(helper.unread, []);

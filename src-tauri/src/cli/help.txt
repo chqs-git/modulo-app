@@ -7,7 +7,9 @@ Usage: modulo pane <command> [options]
   read <pane>                a terminal's text, or an HTML pane's text and form values
                              (--lines N: also N lines of a terminal's history)
   wait <pane>                until its program finishes or its form is submitted, then
-                             print the exit code or the values (--timeout SECONDS)
+                             print the exit code or the values (--timeout SECONDS).
+                             --after N: until a form is submitted for more than the
+                             Nth time, then print the count too. Start with 0
   move <pane> [where]        put it somewhere else, or show a hidden terminal
   focus <pane>               go to it, once the user stops typing
   close <pane>               close it, and end its program

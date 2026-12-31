@@ -115,6 +115,59 @@ fn an_updated_page_forgets_what_the_old_one_said() {
 }
 
 #[test]
+fn the_same_values_submitted_again_are_told_apart() {
+    let session = Session::new();
+    let context = context(&session, None);
+    let path = write(&session, "form.html", FORM);
+    let form = pane(&context, &["open", "--html", &path]).unwrap();
+    let wait = |after| {
+        pane(
+            &context,
+            &["wait", &form, "--timeout", "0", "--after", after],
+        )
+    };
+    let sent = |revision, submissions| {
+        let sent = json!({ "city": "Porto" });
+        let sent = json!({ "revision": revision, "submitted": sent, "submissions": submissions });
+        report(&context.client, &form, sent);
+    };
+    assert_eq!(wait("0").unwrap_err().kind, "timeout");
+
+    sent(1, 1);
+    let first: Value = serde_json::from_str(&wait("0").unwrap()).unwrap();
+    assert_eq!(
+        first,
+        json!({ "submission": 1, "values": { "city": "Porto" } })
+    );
+    assert_eq!(wait("1").unwrap_err().kind, "timeout");
+    sent(1, 2);
+    assert!(wait("1").is_ok());
+
+    pane(&context, &["update", &form, "--html", &path]).unwrap();
+    assert_eq!(wait("1").unwrap_err().kind, "timeout");
+    let page = page_document(&context.client, &form);
+    assert_eq!(page["seen"]["submissions"], 2);
+}
+
+#[test]
+fn a_form_submitted_before_they_were_counted_counts_once() {
+    let session = Session::new();
+    let context = context(&session, None);
+    let path = write(&session, "form.html", FORM);
+    let form = pane(&context, &["open", "--html", &path]).unwrap();
+    let sent = json!({ "revision": 1, "submitted": { "city": "Porto" } });
+    report(&context.client, &form, sent);
+
+    let wait = |after| {
+        let words = ["wait", &form, "--timeout", "0", "--after", after];
+        pane(&context, &words)
+    };
+    let first: Value = serde_json::from_str(&wait("0").unwrap()).unwrap();
+    assert_eq!(first["submission"], 1);
+    assert_eq!(wait("1").unwrap_err().kind, "timeout");
+}
+
+#[test]
 fn a_large_page_stays_in_its_file() {
     let session = Session::new();
     let context = context(&session, None);

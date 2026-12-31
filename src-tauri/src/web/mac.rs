@@ -6,7 +6,7 @@ use std::rc::Rc;
 use block2::RcBlock;
 use objc2::rc::Retained;
 use objc2::MainThreadMarker;
-use objc2_app_kit::{NSEvent, NSEventMask, NSEventType, NSView, NSWindow};
+use objc2_app_kit::{NSEvent, NSEventMask, NSEventModifierFlags, NSEventType, NSView, NSWindow};
 use tauri::{AppHandle, LogicalPosition, LogicalSize, Manager, Runtime, Window};
 use tauri_runtime_wry::wry::raw_window_handle::{
     AppKitWindowHandle, HandleError, HasWindowHandle, RawWindowHandle, WindowHandle,
@@ -246,7 +246,15 @@ fn app_press(event: &NSEvent) -> Option<Change> {
     let place = event.locationInWindow();
     // AppKit counts from the bottom.
     let top = content.frame().size.height - place.y;
-    Some(Change::AppPressed { left: place.x, top })
+    let opens_menu = event.r#type() == NSEventType::RightMouseDown
+        || event
+            .modifierFlags()
+            .contains(NSEventModifierFlags::Control);
+    Some(Change::AppPressed {
+        left: place.x,
+        top,
+        opens_menu,
+    })
 }
 
 fn pane_typed_in(event: &NSEvent) -> Option<String> {

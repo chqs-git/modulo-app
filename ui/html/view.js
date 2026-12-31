@@ -51,7 +51,7 @@ export function createHtmlView(id, slot) {
     ready() {
       isReady = true;
       tell('look', { look: currentLook() });
-      tell('start', { values: page.values });
+      tell('start', { values: page.values, hasPaneMenu: true });
     },
     state({ title, text, values }) {
       if (view.title !== title) redraw();
@@ -60,7 +60,7 @@ export function createHtmlView(id, slot) {
     },
     submit({ values }) {
       problem = '';
-      save({ submitted: values });
+      save({ submitted: values, submissions: page.submissions + 1 });
     },
     refused() {
       save({ text: null, values: null, submitted: null, refused: true });
