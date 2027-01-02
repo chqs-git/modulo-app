@@ -9,6 +9,7 @@ mod menu;
 mod notification;
 mod plugins;
 mod spaces;
+mod update;
 pub mod web;
 
 use std::sync::Arc;
@@ -73,6 +74,9 @@ fn build<R: Runtime>(builder: Builder<R>) -> tauri::Result<App<R>> {
             spaces::commands::spaces_edit,
             spaces::commands::spaces_take_focus,
             spaces::commands::spaces_import,
+            update::commands::update_check,
+            update::commands::update_install,
+            update::commands::update_restart,
             web::commands::web_watch,
             web::commands::web_show,
             web::commands::web_picture,

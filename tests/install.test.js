@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
-import { execFileSync, spawnSync } from 'node:child_process';
-import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { execFileSync, spawn, spawnSync } from 'node:child_process';
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readlinkSync, renameSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { test } from 'node:test';
@@ -44,7 +44,7 @@ function computer(t, { machine = 'arm64', rosetta = false, macos = '15.6.1' } = 
       const sum = execFileSync('shasum', ['-a', '256', ARCHIVE], { cwd: releases });
       writeFileSync(join(releases, `${ARCHIVE}.sha256`), sum);
     },
-    install: () => spawnSync('sh', [INSTALLER], { env, encoding: 'utf8' }),
+    install: (...steps) => spawnSync('sh', [INSTALLER, ...steps], { env, encoding: 'utf8' }),
     modulo: (...words) => execFileSync(join(home, '.local/bin/modulo'), words, { env, encoding: 'utf8' }).trim(),
   };
 }
@@ -152,4 +152,50 @@ test('an update killed during the swap is recovered by the next run', (t) => {
 
   assert.equal(mac.install().status, 1);
   assert.equal(mac.modulo('pane'), 'one pane');
+});
+
+test('a staged update leaves the app alone until the swap', (t) => {
+  const mac = computer(t);
+  mac.publish('one');
+  mac.install();
+  mac.publish('two');
+
+  assert.equal(mac.install('--stage').status, 0);
+  assert.equal(mac.modulo('pane'), 'one pane');
+
+  write(join(mac.root, 'tools/mv'), `#!/bin/sh
+case "$1" in */.modulo-update/modulo.app) exit 1 ;; esac
+exec /bin/mv "$@"
+`);
+  assert.equal(mac.install('--swap').status, 1);
+  assert.equal(mac.modulo('pane'), 'one pane');
+  rmSync(join(mac.root, 'tools/mv'));
+
+  for (const swap of ['first', 'nothing staged']) {
+    assert.equal(mac.install('--swap').status, 0, swap);
+    assert.equal(mac.modulo('pane'), 'two pane');
+  }
+});
+
+test('refuses to run beside another installer, but not after a killed one', (t) => {
+  const mac = computer(t);
+  const applications = join(mac.home, 'Applications');
+  const lock = join(applications, '.modulo-update.lock');
+  mac.publish('one');
+  mkdirSync(join(applications, '.modulo-update'), { recursive: true });
+  const other = spawn('/bin/sh', ['-c', 'read line; exit']);
+  t.after(() => other.kill());
+  symlinkSync(String(other.pid), lock);
+
+  const refused = mac.install();
+  assert.equal(refused.status, 1);
+  assert.match(refused.stderr, /another update is running/);
+  assert.equal(existsSync(join(applications, '.modulo-update')), true);
+  assert.equal(readlinkSync(lock), String(other.pid));
+
+  rmSync(lock);
+  // This test's own process stands for a program that got the id of a killed installer.
+  symlinkSync(String(process.pid), lock);
+  assert.equal(mac.install().status, 0);
+  assert.throws(() => readlinkSync(lock));
 });

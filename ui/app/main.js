@@ -25,6 +25,7 @@ import { drawStage } from '../stage/stage.js';
 import { applyTerminalEvent, loseTerminals, replaceTerminals } from '../terminals/model.js';
 import { terminalPaneType } from '../terminals/paneType.js';
 import { drawTool, prepareToolPanel } from '../tools/panel.js';
+import { followUpdates } from '../update/update.js';
 import { followWebPanes } from '../web/follow.js';
 import { webPaneType } from '../web/paneType.js';
 import { syncWebPanes } from '../web/sync.js';
@@ -91,5 +92,6 @@ followConfig(() => {
 followWebPanes();
 followHtmlPanes();
 followDrops();
+followUpdates();
 setInterval(redraw, REFRESH_TIMES_MS);
 invoke('herdr_watch', { updates }).catch(showAlert);
