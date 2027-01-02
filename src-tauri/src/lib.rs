@@ -72,6 +72,7 @@ fn build<R: Runtime>(builder: Builder<R>) -> tauri::Result<App<R>> {
             spaces::commands::spaces_read,
             spaces::commands::spaces_edit,
             spaces::commands::spaces_take_focus,
+            spaces::commands::spaces_import,
             web::commands::web_watch,
             web::commands::web_show,
             web::commands::web_picture,

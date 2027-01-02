@@ -18,6 +18,7 @@ import { openPlugins } from '../plugins/settings.js';
 import { focusSidebar } from '../sidebar/keyboard.js';
 import { newSpace, newTab, openWebPage } from '../spaces/actions.js';
 import { panesIn } from '../spaces/layout.js';
+import { importHerdrSpaces } from '../spaces/importHerdr.js';
 import { current, openSpace, openTab, selectPane } from '../spaces/selection.js';
 import { layout } from '../spaces/store.js';
 import { isToolFocused } from '../tools/panel.js';
@@ -94,6 +95,7 @@ export function addCommand({ id, title, keywords, run }) {
 
 // Without a shortcut: a new one could clash with a user's own, and then their whole settings file is refused.
 addCommand({ id: 'plugins.open', title: 'Plugins', keywords: 'extensions settings', run: () => openPlugins() });
+addCommand({ id: 'herdr.import', title: 'Import Herdr spaces', keywords: 'herdr.app move', run: importHerdrSpaces });
 
 export function removeCommand(id) {
   delete actions[id];

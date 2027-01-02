@@ -51,6 +51,12 @@ impl Client {
         self.connection()?.call(method, params, None)
     }
 
+    // Stands in for the app that owns a document modulo must not write.
+    #[cfg(test)]
+    pub fn call_unchecked(&self, method: &str, params: Value) -> Result<Value, Error> {
+        self.connection()?.call(method, params, None)
+    }
+
     pub fn attach(
         &self,
         request: &AttachRequest,
