@@ -10,6 +10,7 @@ archive=modulo-macos-aarch64.tar.gz
 bin=$HOME/.local/bin
 app=$HOME/Applications/modulo.app
 staging=$HOME/Applications/.modulo-update
+lock=$HOME/Applications/.modulo-update.lock
 
 say() { printf '%s\n' "$*"; }
 fail() { say "modulo: $*" >&2; exit 1; }
@@ -27,10 +28,27 @@ check_machine() {
     fail "it needs macOS 14.4 or newer, and this is macOS ${version%.0}"
 }
 
+# The link names the process that holds the lock, so the lock of a killed installer can be told apart.
+take_lock() {
+  mkdir -p "$HOME/Applications"
+  if ln -s "$$" "$lock" 2>/dev/null; then return; fi
+  owner=$(readlink "$lock") || owner=
+  # Another program may have the process id of a killed installer by now.
+  case "$(ps -o comm= -p "${owner:-0}" 2>/dev/null)" in
+    sh | */sh) fail "another update is running. Try again when it is done" ;;
+  esac
+  rm -f "$lock"
+  ln -s "$$" "$lock" 2>/dev/null || fail "could not write $lock"
+}
+
+fetch() {
+  curl -fsSL --connect-timeout 20 --speed-limit 1000 --speed-time 30 "$1" -o "$2"
+}
+
 download_app() {
   say "Downloading modulo..."
-  curl -fsSL "$releases/$archive" -o "$tmp/$archive" || fail "could not download $releases/$archive"
-  curl -fsSL "$releases/$archive.sha256" -o "$tmp/$archive.sha256" || fail "could not download the checksum"
+  fetch "$releases/$archive" "$tmp/$archive" || fail "could not download $releases/$archive"
+  fetch "$releases/$archive.sha256" "$tmp/$archive.sha256" || fail "could not download the checksum"
   want=$(cut -d' ' -f1 <"$tmp/$archive.sha256")
   have=$(shasum -a 256 "$tmp/$archive" | cut -d' ' -f1)
   [ -n "$want" ] && [ "$want" = "$have" ] || fail "the download does not match its checksum. Try again"
@@ -38,11 +56,20 @@ download_app() {
   [ -x "$tmp/modulo.app/Contents/MacOS/modulo" ] || fail "the download has no modulo.app"
 }
 
-# Both swaps are renames on one volume, so an interrupted update cannot lose the former app.
-install_app() {
+# The last rename makes it whole, since the first move may be a copy from another volume.
+stage_app() {
   restore_app
+  rm -rf "$staging"
   mkdir -p "$staging"
-  mv "$tmp/modulo.app" "$staging/modulo.app" || fail "could not write to $staging"
+  mv "$tmp/modulo.app" "$staging/partial.app" || fail "could not write to $staging"
+  mv "$staging/partial.app" "$staging/modulo.app"
+}
+
+# Both swaps are renames on one volume, so an interrupted update cannot lose the former app.
+swap_app() {
+  restore_app
+  [ -e "$staging/modulo.app" ] || return 0
+  rm -rf "$staging/former.app"
   if [ -e "$app" ]; then mv "$app" "$staging/former.app"; fi
   mv "$staging/modulo.app" "$app" || fail "could not write $app"
   rm -rf "$staging"
@@ -52,12 +79,13 @@ restore_app() {
   if [ ! -e "$app" ] && [ -e "$staging/former.app" ]; then
     mv "$staging/former.app" "$app" || fail "could not put the former app back. It is in $staging"
   fi
-  rm -rf "$staging"
 }
 
 clean_up() {
   rm -rf "$tmp"
   restore_app
+  if [ -z "$keeps_staged" ]; then rm -rf "$staging"; fi
+  rm -f "$lock"
 }
 
 # A script, since modulo does not find its shipped plugins when it is started through a link.
@@ -79,7 +107,7 @@ install_core() {
   if [ -e "$bin/herdr-core" ] || [ -e /opt/homebrew/bin/herdr-core ]; then return; fi
   say "Installing herdr-core..."
   # From a Rosetta terminal, the core installer would pick the Intel build.
-  curl -fsSL "$core_installer" -o "$tmp/core.sh" && HC_INSTALL_DIR=$bin arch -arm64 sh "$tmp/core.sh" ||
+  fetch "$core_installer" "$tmp/core.sh" && HC_INSTALL_DIR=$bin arch -arm64 sh "$tmp/core.sh" ||
     fail "modulo is installed, but herdr-core is not. Install it with: curl -fsSL $core_installer | sh"
 }
 
@@ -94,13 +122,27 @@ explain_path() {
   say "  $line"
 }
 
+# modulo updates itself in two steps: --stage while it runs, and --swap once it has quit.
 main() {
   check_machine
-  tmp=$(mktemp -d)
+  take_lock
+  tmp=
+  keeps_staged=
   trap clean_up EXIT
   trap 'exit 130' HUP INT TERM
+  if [ "${1:-}" = --swap ]; then
+    keeps_staged=yes
+    swap_app
+    return
+  fi
+  tmp=$(mktemp -d)
   download_app
-  install_app
+  stage_app
+  if [ "${1:-}" = --stage ]; then
+    keeps_staged=yes
+    return
+  fi
+  swap_app
   install_command
   install_core
   say "modulo is installed. Open it from your apps, or run: modulo"
@@ -109,4 +151,4 @@ main() {
 }
 
 # Last, so that a download cut off halfway runs nothing.
-main
+main "$@"
