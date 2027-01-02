@@ -1,0 +1,138 @@
+{
+  "spaces": [
+    {
+      "id": "sp21c7",
+      "name": "korvo",
+      "folder": "/Users/me",
+      "tabs": [
+        {
+          "id": "tba72f",
+          "name": "",
+          "root": {
+            "id": "tba72f",
+            "type": "row",
+            "children": [
+              {
+                "id": "pt2",
+                "type": "block",
+                "content": {
+                  "terminal": "t2"
+                },
+                "size": {
+                  "weight": 0.4741581976413727
+                }
+              },
+              {
+                "id": "sa2b3",
+                "type": "column",
+                "size": {
+                  "weight": 0.5258417725563049
+                },
+                "children": [
+                  {
+                    "id": "pt3",
+                    "type": "block",
+                    "content": {
+                      "terminal": "t3"
+                    },
+                    "size": {
+                      "weight": 0.4056784212589264
+                    }
+                  },
+                  {
+                    "id": "pt7",
+                    "type": "block",
+                    "content": {
+                      "terminal": "t7"
+                    },
+                    "size": {
+                      "weight": 0.8600538969039917
+                    }
+                  },
+                  {
+                    "id": "pt8",
+                    "type": "block",
+                    "content": {
+                      "terminal": "t8"
+                    },
+                    "size": {
+                      "weight": 0.7342675924301147
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "sp1482",
+      "name": "korvo 2",
+      "folder": "/Users/me",
+      "tabs": [
+        {
+          "id": "tbe5e6",
+          "name": "",
+          "root": {
+            "id": "tbe5e6",
+            "type": "row",
+            "children": [
+              {
+                "id": "pt5",
+                "type": "block",
+                "content": {
+                  "terminal": "t5"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "sp3397",
+      "name": "",
+      "folder": "/Users/me/activity",
+      "tabs": [
+        {
+          "id": "tbd453",
+          "name": "build",
+          "root": {
+            "id": "tbd453",
+            "type": "row",
+            "children": [
+              {
+                "id": "pt9",
+                "type": "block",
+                "content": {
+                  "terminal": "t9"
+                },
+                "size": {
+                  "weight": 0.5
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "tbd454",
+          "name": "",
+          "root": {
+            "id": "tbd454",
+            "type": "row",
+            "children": [
+              {
+                "id": "pt27",
+                "type": "block",
+                "content": {
+                  "terminal": "t27"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -66,7 +66,7 @@ impl Placement {
 
 impl Terminal {
     // Panes on other machines have the same ids.
-    fn helper_pane(&self) -> Option<&str> {
+    pub fn helper_pane(&self) -> Option<&str> {
         let pane = self.labels.get(helpers::LABEL)?;
         (!helpers::is_remote(&self.address)).then_some(pane)
     }

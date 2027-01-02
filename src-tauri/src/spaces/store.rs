@@ -30,14 +30,18 @@ impl Layout {
 }
 
 pub fn read(client: &Client) -> Result<Layout, Error> {
-    let mut listed = client.call("terminal.list", json!({}))?;
-    let live: Vec<Terminal> = parse(listed["terminals"].take())?;
+    let live = terminals(client)?;
     let document = document(client)?;
     Ok(Layout {
         placement: Placement::of(&document, &live),
         spaces: document.spaces,
         tools: document.tools,
     })
+}
+
+pub fn terminals(client: &Client) -> Result<Vec<Terminal>, Error> {
+    let mut listed = client.call("terminal.list", json!({}))?;
+    parse(listed["terminals"].take())
 }
 
 pub fn holds(client: &Client, pane: &str) -> Result<bool, Error> {
